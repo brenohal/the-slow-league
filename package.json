@@ -1,0 +1,8 @@
+{
+  "name": "the-slow-league",
+  "private": true,
+  "version": "1.0.0",
+  "scripts": {
+    "build": "echo 'stub: the real build runs after src.tar is unpacked'"
+  }
+}
