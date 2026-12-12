@@ -2119,9 +2119,11 @@ main {
 /* ---------- the gate ---------- */
 
 .gate {
-  position: absolute;
+  /* Fixed, not absolute: the gate belongs in the viewport, not in the middle of
+     a track panel that is taller than the screen. */
+  position: fixed;
   inset: 0;
-  z-index: 6;
+  z-index: 70;
   display: grid;
   place-items: center;
   pointer-events: none;
