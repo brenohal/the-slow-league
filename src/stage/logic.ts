@@ -2,8 +2,11 @@
  * The rules of the 3D stage — no WebGL, no React, so they can be tested.
  *
  * Everything here is a pure function of what the browser tells us: the saved
- * choice, the frame count over two seconds, and where the snails are.
+ * choice, the frame count over two seconds, where the snails are, and where the
+ * standings sit.
  */
+
+import { gapCm } from '../engine/race'
 
 export type View = 'stage' | 'flat'
 
@@ -94,6 +97,27 @@ export function hasWebGL(): boolean {
   }
 }
 
+/**
+ * Where the standings go. A phone cannot spare any of the track, so the strip
+ * sits under it. A desk screen has an empty wall band above the top lane, and
+ * the strip lies there, out of the way of the race.
+ */
+export type TowerPlacement = 'under' | 'overlay'
+
+export function towerPlacement(width: number): TowerPlacement {
+  return width < 720 ? 'under' : 'overlay'
+}
+
+/**
+ * The gap on a standings chip, short enough for one line: leads / leaf / −3.4.
+ * Ranks come from the race engine; this only decides the word.
+ */
+export function standingGap(rank: number, progress: number, leaderProgress: number): string {
+  if (rank === 1) return 'leads'
+  if (progress >= 1) return 'leaf'
+  return `−${gapCm(leaderProgress, progress).toFixed(1)}`
+}
+
 export interface TapTarget {
   id: string
   x: number
@@ -128,15 +152,21 @@ export function isTapMove(dx: number, dy: number, slop = TAP_SLOP): boolean {
   return dx * dx + dy * dy <= slop * slop
 }
 
+export const FOLLOW_MIN_SPAN = 16
+export const FOLLOW_MAX_SPAN = 40
+
 /**
- * The phone camera follows the pack. The window always holds every snail, keeps
- * the leader in frame, and never shows paper past the ends of the wall by more
- * than a few centimetres.
+ * The phone camera follows the pack, close enough to read a shell.
+ *
+ * The window is narrow — sixteen centimetres at rest, forty at most — so the
+ * pack fills the stage. The leader always sits just inside the right edge, with
+ * the field trailing behind. The window never shows paper past the ends of the
+ * wall by more than a few centimetres.
  */
 export function followWindow(
   xs: number[],
-  minSpan = 26,
-  margin = 9,
+  minSpan = FOLLOW_MIN_SPAN,
+  margin = 5,
   course = 100,
 ): { center: number; span: number } {
   if (!xs.length) return { center: course / 2, span: minSpan }
@@ -146,12 +176,10 @@ export function followWindow(
     if (x < lo) lo = x
     if (x > hi) hi = x
   }
-  const span = Math.min(course + 12, Math.max(minSpan, hi - lo + margin * 2))
+  const span = Math.min(FOLLOW_MAX_SPAN, Math.max(minSpan, hi - lo + margin * 2))
   const half = span / 2
-  const edge = 8
-  const lower = Math.max(hi - half, half - edge)
-  const upper = Math.min(lo + half, course - half + edge)
-  const center = lower <= upper ? Math.min(upper, Math.max(lower, (lo + hi) / 2)) : (lo + hi) / 2
+  // The leader leads: put it near the right edge and let the pack run back.
+  const center = Math.max(half - 6, Math.min(course - half + 6, hi + margin - half))
   return { center, span }
 }
 
