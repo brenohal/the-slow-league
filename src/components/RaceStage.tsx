@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import type { Heat } from '../engine/race'
 import type { Camera } from '../lib/prefs'
 import type { View } from '../stage/logic'
-import { fpsGate } from '../stage/logic'
+import { fpsGate, towerPlacement } from '../stage/logic'
 import type { StageHandle } from '../stage/runtime'
 import { StandingsTower } from './StandingsTower'
 import { Track } from './Track'
@@ -32,6 +32,17 @@ export function RaceStage(props: Props) {
   const hostRef = useRef<HTMLDivElement>(null)
   const handleRef = useRef<StageHandle | null>(null)
   const [ready, setReady] = useState(false)
+  const [placement, setPlacement] = useState(() =>
+    towerPlacement(typeof window === 'undefined' ? 390 : window.innerWidth),
+  )
+
+  // The standings strip goes under the track on a phone and over the wall band
+  // on a desk screen. The CSS does the work; this marks which is which.
+  useEffect(() => {
+    const onResize = () => setPlacement(towerPlacement(window.innerWidth))
+    window.addEventListener('resize', onResize)
+    return () => window.removeEventListener('resize', onResize)
+  }, [])
 
   const onBackRef = useRef(props.onBack)
   const selectedRef = useRef(selectedId)
@@ -122,16 +133,16 @@ export function RaceStage(props: Props) {
   if (view === 'flat') return flat
 
   return (
-    <div className="stage3d" ref={hostRef} data-ready={ready}>
-      {ready ? (
-        <>
+    <div className="stagewrap" data-placement={placement}>
+      <div className="stage3d" ref={hostRef} data-ready={ready}>
+        {ready ? (
           <p className="stage3d__hint">Tap a snail to back it</p>
-          <StandingsTower heat={heat} backedId={backedId} onBack={props.onBack} />
-        </>
-      ) : (
-        // The race is painted at once, in flat lanes, while the stage loads.
-        flat
-      )}
+        ) : (
+          // The race is painted at once, in flat lanes, while the stage loads.
+          flat
+        )}
+      </div>
+      <StandingsTower heat={heat} backedId={backedId} onBack={props.onBack} />
     </div>
   )
 }
