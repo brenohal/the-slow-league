@@ -132,6 +132,41 @@
   }
 }
 
+/* A phone gets four columns: heat, gate, winner, time. The leaf count moves
+   under the time as a small line, so nothing is cut and nothing is dropped. */
+@media (max-width: 719px) {
+  .data-table--archive {
+    table-layout: fixed;
+    font-size: 11px;
+  }
+
+  .data-table--archive th:nth-child(1) {
+    width: 36px;
+  }
+
+  .data-table--archive th:nth-child(2) {
+    width: 68px;
+  }
+
+  .data-table--archive th:nth-child(4) {
+    width: 62px;
+  }
+
+  .data-table--archive thead th,
+  .data-table--archive td {
+    padding: 5px 0;
+  }
+
+  .data-table--archive td[data-leaf]::after {
+    content: 'leaf ' attr(data-leaf);
+    display: block;
+    font-size: 8px;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+}
+
 @media (min-width: 720px) {
   .data-table {
     font-size: 13px;
@@ -406,6 +441,19 @@
 .rostercard:hover .rostercard__name {
   text-decoration: underline;
   text-underline-offset: 3px;
+}
+
+/* The field list on a phone: the best time goes under the name instead of
+   pushing the row past the right edge. */
+@media (max-width: 719px) {
+  .rostercard {
+    grid-template-columns: 18px 30px minmax(0, 1fr);
+  }
+
+  .rostercard__best {
+    grid-column: 3;
+    justify-self: start;
+  }
 }
 
 @media (min-width: 480px) {
