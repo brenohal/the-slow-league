@@ -3,8 +3,7 @@ import { useHeatClock, LiveValue } from '../hooks'
 import { heatFor, prefersReducedMotion, subscribeTick } from '../engine/clock'
 import { RACE_MS, coveredCm, drawPace, formatCm, formatLive, formatTime } from '../engine/race'
 import { getSnail } from '../data/snails'
-import { Track } from '../components/Track'
-import { Trackside } from '../components/Trackside'
+import { RaceStage } from '../components/RaceStage'
 import { Feed, type PersonalLine } from '../components/Feed'
 import { StartGate } from '../components/StartGate'
 import { LeadFlash } from '../components/LeadFlash'
@@ -12,7 +11,16 @@ import { PhotoFinish, type FinishMoment } from '../components/PhotoFinish'
 import { TicketSheet, TicketStub, type TicketPick } from '../components/Ticket'
 import { addPick, readPicks, type Pick } from '../lib/storage'
 import { nameOf, serialFor, subscribeSnapshot } from '../lib/liveStore'
-import { hasSeenHeat, markHeatSeen, readCamera, writeCamera, type Camera } from '../lib/prefs'
+import {
+  hasSeenHeat,
+  markHeatSeen,
+  readCamera,
+  readStageView,
+  writeCamera,
+  writeStageView,
+  type Camera,
+} from '../lib/prefs'
+import { hasWebGL, initialView, type View } from '../stage/logic'
 import { crowdSwell, splitTick } from '../lib/sound'
 import { drawShareCard, shareOrDownload } from '../lib/shareCard'
 import { LiveHero } from '../components/LiveHero'
@@ -55,6 +63,16 @@ export function Live() {
   const [armed, setArmed] = useState(false)
   const [announce, setAnnounce] = useState('')
   const [camera, setCamera] = useState<Camera>(() => readCamera())
+  // The 3D stage is the default. Reduced motion, a browser without WebGL and a
+  // device that failed the frame-rate gate all get the flat lanes instead.
+  const [view, setView] = useState<View>(() =>
+    initialView(readStageView(), {
+      reducedMotion: prefersReducedMotion(),
+      webgl: hasWebGL(),
+    }),
+  )
+  const [reduced, setReduced] = useState(() => prefersReducedMotion())
+  const mode: View = reduced ? 'flat' : view
   const [selectedId, setSelectedId] = useState('')
   const [ticketOpen, setTicketOpen] = useState(false)
   const [moment, setMoment] = useState<FinishMoment | null>(null)
@@ -76,6 +94,26 @@ export function Live() {
   useEffect(() => {
     writeCamera(camera)
   }, [camera])
+
+  // Follow the system setting if it changes while the page is open.
+  useEffect(() => {
+    const query = window.matchMedia?.('(prefers-reduced-motion: reduce)')
+    if (!query) return
+    const onChange = () => setReduced(query.matches)
+    query.addEventListener?.('change', onChange)
+    return () => query.removeEventListener?.('change', onChange)
+  }, [])
+
+  const fallbackToFlat = () => {
+    setView('flat')
+    writeStageView('flat')
+  }
+
+  const toggleView = () => {
+    const next: View = mode === 'stage' ? 'flat' : 'stage'
+    writeStageView(next)
+    setView(next)
+  }
 
   useEffect(() => {
     setPersonal([])
@@ -227,45 +265,51 @@ export function Live() {
                 <TrackNote heat={heat} over={over} />
               )}
             </div>
-            <div className="camera" role="group" aria-label="Camera">
-              <button
-                type="button"
-                className={`camera__btn${camera === 'broadcast' ? ' is-on' : ''}`}
-                aria-pressed={camera === 'broadcast'}
-                onClick={() => setCamera('broadcast')}
-              >
-                Broadcast
-              </button>
-              <button
-                type="button"
-                className={`camera__btn${camera === 'trackside' ? ' is-on' : ''}`}
-                aria-pressed={camera === 'trackside'}
-                onClick={() => setCamera('trackside')}
-              >
-                Trackside
-              </button>
+            <div className="trackband__controls">
+              <div className="camera" role="group" aria-label="Camera">
+                <button
+                  type="button"
+                  className={`camera__btn${camera === 'broadcast' ? ' is-on' : ''}`}
+                  aria-pressed={camera === 'broadcast'}
+                  onClick={() => setCamera('broadcast')}
+                >
+                  Broadcast
+                </button>
+                <button
+                  type="button"
+                  className={`camera__btn${camera === 'trackside' ? ' is-on' : ''}`}
+                  aria-pressed={camera === 'trackside'}
+                  onClick={() => setCamera('trackside')}
+                >
+                  Trackside
+                </button>
+              </div>
+              {reduced ? null : (
+                <button
+                  type="button"
+                  className={`viewtoggle${mode === 'flat' ? ' is-on' : ''}`}
+                  aria-pressed={mode === 'flat'}
+                  onClick={toggleView}
+                >
+                  Flat lanes
+                </button>
+              )}
             </div>
           </div>
 
           <div className={`trackband__stage${camera === 'trackside' ? ' is-trackside' : ''}`}>
-            {camera === 'broadcast' ? (
-              <Track
-                heat={heat}
-                backedId={backedId}
-                over={over}
-                onBack={handleBack}
-                onFirstFinish={handleFirstFinish}
-              />
-            ) : (
-              <Trackside
-                heat={heat}
-                selectedId={selectedId || heat.runs[0].snail.id}
-                over={over}
-                onSelect={setSelectedId}
-                onBack={handleBack}
-                backedId={backedId}
-              />
-            )}
+            <RaceStage
+              heat={heat}
+              backedId={backedId}
+              over={over}
+              camera={camera}
+              selectedId={selectedId || heat.runs[0].snail.id}
+              view={mode}
+              onBack={handleBack}
+              onSelect={setSelectedId}
+              onFirstFinish={handleFirstFinish}
+              onFallback={fallbackToFlat}
+            />
             <StartGate heat={heat} />
           </div>
 
