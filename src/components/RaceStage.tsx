@@ -60,6 +60,7 @@ export function RaceStage(props: Props) {
     let cancelled = false
     let handle: StageHandle | null = null
     let probe = 0
+    let loadedCleanup = () => {}
 
     import('../stage/runtime')
       .then(({ mountStage }) => {
@@ -75,10 +76,15 @@ export function RaceStage(props: Props) {
         handleRef.current = handle
         setReady(true)
 
-        // The frame-rate gate. It starts with the stage, ignores the cold frames
-        // of the first half second, then times two seconds of real drawing. Under
-        // 40 fps the flat lanes take over and the device remembers why.
+        // The frame-rate gate. It ignores the cold frames of its first half
+        // second, then times two seconds of real drawing; under 40 fps the flat
+        // lanes take over and the device remembers why.
+        //
+        // It waits for the page to finish loading first. Fonts, the feed and the
+        // first paint are the page's work, not the stage's, and timing them
+        // would send a capable phone to the flat lanes for the wrong reason.
         const gate = fpsGate()
+        let beat = 0
         const step = (now: number) => {
           const verdict = gate.frame(now)
           if (verdict === 'wait') {
@@ -88,7 +94,18 @@ export function RaceStage(props: Props) {
           host.dataset.fps = gate.fps.toFixed(1)
           if (verdict === 'fail') fallbackRef.current('slow')
         }
-        probe = requestAnimationFrame(step)
+        const begin = () => {
+          if (!cancelled) probe = requestAnimationFrame(step)
+        }
+        if (document.readyState === 'complete') {
+          beat = window.setTimeout(begin, 150)
+        } else {
+          window.addEventListener('load', begin, { once: true })
+        }
+        loadedCleanup = () => {
+          window.clearTimeout(beat)
+          window.removeEventListener('load', begin)
+        }
       })
       .catch(() => {
         if (!cancelled) fallbackRef.current('fatal')
@@ -96,6 +113,7 @@ export function RaceStage(props: Props) {
 
     return () => {
       cancelled = true
+      loadedCleanup()
       cancelAnimationFrame(probe)
       handle?.destroy()
       if (handleRef.current === handle) handleRef.current = null
