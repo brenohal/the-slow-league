@@ -1,0 +1,630 @@
+/* ==========================================================================
+   Archive, About, the snail page, and the tables they share.
+   ========================================================================== */
+
+/* ---------- page furniture ---------- */
+
+.page-head {
+  padding-block: var(--s4) var(--s3);
+}
+
+.page-title {
+  margin: var(--s1) 0 0;
+  font-size: clamp(26px, 7.4vw, 44px);
+  line-height: 1;
+  letter-spacing: -0.03em;
+  max-width: 24ch;
+  font-variation-settings: 'SOFT' 0, 'WONK' 0, 'opsz' 144;
+}
+
+.lede {
+  margin: var(--s2) 0 0;
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--body-text);
+  max-width: 64ch;
+}
+
+/* ---------- tables ---------- */
+
+.data-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 11.5px;
+  margin-top: 2px;
+}
+
+.data-table thead th {
+  font-size: 8px;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--muted);
+  text-align: left;
+  padding: 0 0 var(--s1);
+  border-bottom: var(--strong);
+  white-space: nowrap;
+}
+
+.data-table thead th.ta-r {
+  text-align: right;
+}
+
+.data-table td,
+.data-table tbody th {
+  padding: 6px 0;
+  border-bottom: var(--hair);
+  text-align: left;
+  font-weight: 400;
+  vertical-align: baseline;
+}
+
+.data-table tbody th {
+  font-weight: 500;
+  font-size: 11.5px;
+}
+
+.data-table tr.is-leaf td {
+  background: rgba(176, 58, 34, 0.055);
+}
+
+.rowlink {
+  color: var(--ink);
+  text-decoration: none;
+  border-bottom: 1px solid var(--hairline);
+}
+
+.rowlink:hover {
+  border-bottom-color: var(--ink);
+}
+
+.house {
+  display: block;
+  font-size: 8.5px;
+  letter-spacing: 0.03em;
+  color: var(--muted);
+}
+
+.tag {
+  display: inline-block;
+  font-size: 7.5px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  margin-left: 6px;
+  padding: 1px 3px;
+  border: 1px solid var(--vermilion-ink);
+  color: var(--vermilion-ink);
+  border-radius: 2px;
+  vertical-align: 1px;
+}
+
+.heatno {
+  color: var(--muted);
+}
+
+.gated {
+  white-space: nowrap;
+}
+
+.daylabel {
+  display: none;
+  font-size: 8px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.lanechip {
+  display: inline-block;
+  margin-left: 6px;
+  padding: 0 3px;
+  border: 1px solid var(--hairline);
+  font-size: 8px;
+  letter-spacing: 0.1em;
+  color: var(--muted);
+  vertical-align: 1px;
+}
+
+@media (max-width: 519px) {
+  .col-leaf {
+    display: none;
+  }
+}
+
+@media (min-width: 720px) {
+  .data-table {
+    font-size: 13px;
+  }
+  .data-table thead th {
+    font-size: 9px;
+  }
+  .data-table td,
+  .data-table tbody th {
+    padding: var(--s1) 0;
+  }
+  .daylabel {
+    display: block;
+  }
+  .house {
+    font-size: 9.5px;
+  }
+}
+
+/* ---------- archive records: 2 across, then 4 ---------- */
+
+.records {
+  padding-bottom: var(--s5);
+}
+
+.records__grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  border-top: var(--strong);
+}
+
+.recordcard {
+  min-width: 0;
+  padding: var(--s2) 0 var(--s3);
+  border-bottom: var(--hair);
+}
+
+.recordcard:nth-child(even) {
+  border-left: var(--hair);
+  padding-left: var(--s3);
+}
+
+.recordcard:nth-child(odd) {
+  padding-right: var(--s3);
+}
+
+.recordcard .kicker {
+  font-size: 8.5px;
+  letter-spacing: 0.1em;
+}
+
+.recordcard__value {
+  font-family: var(--serif);
+  font-size: 24px;
+  font-weight: 600;
+  letter-spacing: -0.028em;
+  line-height: 1;
+  margin: var(--s1) 0 3px;
+  font-variant-numeric: tabular-nums;
+}
+
+.recordcard__name {
+  margin: 0;
+  font-size: 11.5px;
+  font-weight: 500;
+  line-height: 1.25;
+}
+
+.recordcard__name a {
+  text-decoration: none;
+  border-bottom: 1px solid var(--hairline);
+}
+
+.recordcard__name a:hover {
+  border-bottom-color: var(--ink);
+}
+
+.recordcard__note {
+  margin: var(--s1) 0 0;
+  font-size: 9px;
+  line-height: 1.35;
+  color: var(--muted);
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.recordcard--lead .recordcard__value {
+  color: var(--vermilion-ink);
+}
+
+@media (min-width: 760px) {
+  .records__grid {
+    grid-template-columns: repeat(4, 1fr);
+  }
+  .recordcard {
+    border-bottom: 0;
+    border-left: var(--hair);
+    padding: var(--s1) var(--s4) 0;
+  }
+  .recordcard:nth-child(even) {
+    padding-left: var(--s4);
+  }
+  .recordcard:nth-child(odd) {
+    padding-right: var(--s4);
+  }
+  .recordcard:first-child {
+    border-left: 0;
+    padding-left: 0;
+  }
+  .recordcard:last-child {
+    padding-right: 0;
+  }
+  .recordcard__value {
+    font-size: 30px;
+  }
+  .recordcard__name {
+    font-size: 12.5px;
+  }
+  .recordcard__note {
+    font-size: 9.5px;
+  }
+}
+
+.archive-table {
+  padding-bottom: var(--s5);
+}
+
+/* Keep the time and leaf columns near the names on a wide screen. */
+@media (min-width: 900px) {
+  .archive-table .data-table {
+    max-width: 1080px;
+  }
+}
+
+.archive-note {
+  font-size: 10.5px;
+  line-height: 1.5;
+  color: var(--muted);
+  max-width: 58ch;
+  margin-top: var(--s3);
+}
+
+/* ---------- about ---------- */
+
+.about {
+  display: grid;
+  gap: var(--s5);
+  padding-bottom: var(--s6);
+}
+
+.about__block {
+  min-width: 0;
+}
+
+@media (min-width: 900px) {
+  .about {
+    grid-template-columns: 1fr 1fr;
+    column-gap: var(--s7);
+  }
+  .about__wide {
+    grid-column: 1 / -1;
+  }
+}
+
+.rules {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.rules li {
+  display: grid;
+  grid-template-columns: 18px minmax(0, 1fr);
+  gap: var(--s2);
+  padding: var(--s2) 0;
+  border-bottom: var(--hair);
+}
+
+.rules li .num {
+  font-size: 9.5px;
+  letter-spacing: 0.08em;
+  color: var(--vermilion-ink);
+  padding-top: 2px;
+}
+
+.rules p {
+  margin: 0;
+  font-size: 12.5px;
+  line-height: 1.45;
+  max-width: 62ch;
+}
+
+@media (min-width: 900px) {
+  .rules {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    column-gap: var(--s6);
+    align-content: start;
+  }
+}
+
+.prose__body p {
+  font-size: 12.5px;
+  line-height: 1.55;
+  max-width: 64ch;
+  margin: var(--s1) 0 var(--s2);
+}
+
+.prose__body--small p {
+  font-size: 11px;
+  color: var(--muted);
+}
+
+.also {
+  padding-bottom: var(--s6);
+}
+
+.roster {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: 1fr;
+}
+
+.roster li {
+  border-bottom: var(--hair);
+}
+
+.rostercard {
+  display: grid;
+  grid-template-columns: 18px 30px minmax(0, 1fr) auto;
+  gap: var(--s2);
+  align-items: center;
+  padding: 6px 0;
+  text-decoration: none;
+  color: var(--ink);
+}
+
+.rostercard__no {
+  font-size: 9px;
+  color: var(--muted);
+}
+
+.rostercard__text {
+  min-width: 0;
+  display: grid;
+}
+
+.rostercard__name {
+  font-family: var(--serif);
+  font-size: 14px;
+  font-weight: 600;
+  letter-spacing: -0.012em;
+  line-height: 1.15;
+}
+
+.rostercard__house {
+  font-size: 8.5px;
+  color: var(--muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.rostercard__best {
+  font-size: 9.5px;
+}
+
+.rostercard:hover .rostercard__name {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+@media (min-width: 480px) {
+  .roster {
+    grid-template-columns: 1fr 1fr;
+    column-gap: var(--s5);
+  }
+}
+
+@media (min-width: 900px) {
+  .roster {
+    grid-template-columns: repeat(3, 1fr);
+    column-gap: var(--s6);
+  }
+  .rostercard__name {
+    font-size: 15px;
+  }
+}
+
+/* ---------- snail page ---------- */
+
+.crumbs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  align-items: center;
+  padding-top: var(--s3);
+  font-size: 9px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.crumbs a {
+  color: var(--ink);
+  text-decoration: none;
+  border-bottom: 1px solid var(--hairline);
+}
+
+.snailhead {
+  display: grid;
+  gap: var(--s4);
+  padding-block: var(--s3) var(--s2);
+}
+
+.portrait {
+  position: relative;
+  background: var(--surface);
+  border: var(--hair);
+  padding: var(--s5) var(--s3) var(--s6);
+  display: grid;
+  place-items: center;
+  min-height: 190px;
+}
+
+.portrait .snailmark {
+  width: min(76%, 300px);
+  height: auto;
+}
+
+.portrait__caption {
+  position: absolute;
+  left: var(--s2);
+  bottom: var(--s2);
+  font-size: 8px;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.snailhead__name {
+  margin: var(--s1) 0 0;
+  font-size: clamp(28px, 8vw, 52px);
+  line-height: 0.98;
+  font-variation-settings: 'SOFT' 0, 'WONK' 0, 'opsz' 144;
+}
+
+.snailhead__house {
+  font-family: var(--serif);
+  font-style: italic;
+  font-size: 15px;
+  color: var(--muted);
+  margin: var(--s1) 0 0;
+}
+
+.facts {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--s3) var(--s4);
+  margin: var(--s4) 0 0;
+  padding-top: var(--s2);
+  border-top: var(--strong);
+}
+
+.fact dt {
+  margin-bottom: 2px;
+}
+
+.fact dd {
+  margin: 0;
+  font-size: 15px;
+  line-height: 1.25;
+  font-variant-numeric: tabular-nums;
+}
+
+.fact__text {
+  font-family: var(--serif);
+  font-size: 16px !important;
+  line-height: 1.2 !important;
+  letter-spacing: -0.01em;
+}
+
+.formstr {
+  display: flex;
+  gap: 4px;
+}
+
+.formstr__cell {
+  border: var(--hair);
+  min-width: 20px;
+  text-align: center;
+  font-size: 10.5px;
+  padding: 2px 0;
+  background: var(--surface);
+}
+
+.snailhead__live {
+  font-size: 11px;
+  color: var(--muted);
+  margin: var(--s4) 0 0;
+  padding-top: var(--s2);
+  border-top: var(--hair);
+}
+
+.snailbody {
+  display: grid;
+  gap: var(--s5);
+  padding-block: var(--s4) var(--s2);
+}
+
+.also__list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: var(--s2);
+}
+
+.alsocard {
+  display: grid;
+  gap: 2px;
+  border: var(--hair);
+  padding: var(--s3);
+  text-decoration: none;
+  color: var(--ink);
+  transition: border-color 200ms var(--ease);
+}
+
+.alsocard:hover {
+  border-color: var(--ink);
+}
+
+.alsocard__name {
+  font-family: var(--serif);
+  font-size: 17px;
+  font-weight: 600;
+  letter-spacing: -0.015em;
+  margin-top: var(--s1);
+}
+
+.alsocard__house {
+  font-size: 9.5px;
+  color: var(--muted);
+}
+
+.alsocard__time {
+  font-size: 10px;
+  margin-top: 2px;
+}
+
+@media (min-width: 640px) {
+  .also__list {
+    grid-template-columns: repeat(3, 1fr);
+  }
+}
+
+@media (min-width: 820px) {
+  .snailhead {
+    grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+    gap: clamp(24px, 4vw, 56px);
+    align-items: start;
+    padding-block: var(--s5) var(--s3);
+  }
+  .portrait {
+    padding: var(--s7) var(--s4) var(--s8);
+    min-height: 300px;
+  }
+  .snailbody {
+    grid-template-columns: 1fr 1fr;
+    gap: var(--s7);
+  }
+}
+
+/* ---------- results ---------- */
+
+.results__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s2) var(--s4);
+  padding: var(--s3) 0 var(--s1);
+}
+
+.results__note {
+  margin: 0;
+  max-width: 46ch;
+  font-size: 10px;
+  line-height: 1.5;
+  color: var(--muted);
+}
