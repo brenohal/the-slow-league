@@ -248,6 +248,24 @@ main {
   white-space: nowrap;
 }
 
+/* On a phone the note goes under its heading. Beside it there is no room, and
+   the old side-by-side row hid the end of every note. */
+@media (max-width: 719px) {
+  .rule-label {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 1px;
+  }
+
+  .rule-label__note {
+    text-align: left;
+    white-space: normal;
+    overflow: visible;
+    text-overflow: clip;
+    overflow-wrap: anywhere;
+  }
+}
+
 /* ---------- the button ---------- */
 
 .btn {
@@ -306,7 +324,6 @@ main {
 }
 
 /* ---------- motion ---------- */
-
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
