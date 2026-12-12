@@ -141,15 +141,22 @@ Fixes:
 
 ## After the overhaul, measured the same way
 
-Chromium, the built site, the clock frozen so the heat phase is repeatable.
+Measured on `https://the-slow-league.vercel.app` after the deploy, Chromium, at
+about halfway through a heat (the leader near 45 cm), with the mobile
+scrollbar not counted.
 
 | Page | 390 before | 390 after | 1440 before | 1440 after |
 | --- | --- | --- | --- | --- |
-| Home, live heat | 3,202 | **1,876** | 2,329 | **1,664** |
-| Home, with results | — | 2,898 | — | — |
+| Home, live heat | 3,202 | **1,672** | 2,329 | **1,377** |
+| Home, with results | — | 2,985 | — | — |
 | Archive | 2,210 | **1,658** | 1,930 | **1,445** |
-| About | 2,646 | **1,809** | 1,986 | **974** |
-| Snail page | — | 1,873 | — | — |
+| About | 2,646 | **1,790** | 1,986 | **974** |
+| Snail page | — | 1,879 | — | — |
+
+The feed starts at 1,057 px on the phone and 827 px on the desk screen and
+grows one 21 px line per split as the heat runs, so a whole heat reads
+1,363–2,082 px at 390 and 1,130–2,034 px at 1440. Everything above the feed
+is fixed: nothing in it moves except the numbers.
 
 Home, 390 × 844:
 
