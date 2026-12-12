@@ -7,7 +7,9 @@ import type { View } from '../stage/logic'
 export type Camera = 'broadcast' | 'trackside'
 
 const CAMERA_KEY = 'slow-league.camera.v1'
-const VIEW_KEY = 'slow-league.view.v1'
+// v2 clears the flat-lane choice an older build saved automatically when a
+// phone dipped under the frame-rate floor once.
+const VIEW_KEY = 'slow-league.view.v2'
 const SOUND_KEY = 'slow-league.sound.v1'
 const SEEN_KEY = 'slow-league.seen.v1'
 
