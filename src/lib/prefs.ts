@@ -2,9 +2,12 @@
  * Small preferences, kept on the device. Nothing is sent anywhere.
  */
 
+import type { View } from '../stage/logic'
+
 export type Camera = 'broadcast' | 'trackside'
 
 const CAMERA_KEY = 'slow-league.camera.v1'
+const VIEW_KEY = 'slow-league.view.v1'
 const SOUND_KEY = 'slow-league.sound.v1'
 const SEEN_KEY = 'slow-league.seen.v1'
 
@@ -30,6 +33,20 @@ export function readCamera(): Camera {
 
 export function writeCamera(camera: Camera): void {
   set(CAMERA_KEY, camera)
+}
+
+/**
+ * The stage or the flat lanes. `null` means nothing has been chosen yet, so the
+ * page is free to pick the 3D stage when the device can run it.
+ */
+export function readStageView(): View | null {
+  const value = get(VIEW_KEY)
+  return value === 'flat' || value === 'stage' ? value : null
+}
+
+/** Written when the visitor chooses, and when the frame-rate gate gives up. */
+export function writeStageView(view: View): void {
+  set(VIEW_KEY, view)
 }
 
 export function readSound(): boolean {
