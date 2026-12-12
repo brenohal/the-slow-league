@@ -27,6 +27,46 @@ export function gateVerdict(frames: number, elapsedMs: number): GateVerdict {
 }
 
 /**
+ * The same gate as a state machine: feed it one timestamp per drawn frame. The
+ * first FPS_WARMUP_MS is ignored — shaders compile and the page finishes
+ * painting in that half second — and the next two seconds are judged.
+ */
+export function fpsGate(
+  warmupMs = FPS_WARMUP_MS,
+  sampleMs = FPS_SAMPLE_MS,
+  floor = FPS_FLOOR,
+) {
+  let origin = -1
+  let sampleStart = 0
+  let frames = 0
+  let verdict: GateVerdict = 'wait'
+  let measured = 0
+
+  return {
+    /** The average once the gate has decided, in frames a second. */
+    get fps(): number {
+      return measured
+    },
+    frame(now: number): GateVerdict {
+      if (verdict !== 'wait') return verdict
+      if (origin < 0) {
+        origin = now
+        return verdict
+      }
+      if (now - origin < warmupMs) return verdict
+      if (!sampleStart) sampleStart = now
+      frames++
+      const elapsed = now - sampleStart
+      if (elapsed >= sampleMs) {
+        measured = (frames * 1000) / elapsed
+        verdict = measured < floor ? 'fail' : 'pass'
+      }
+      return verdict
+    },
+  }
+}
+
+/**
  * The first view. Reduced motion and a browser without WebGL both get the flat
  * lanes, and so does a device that already failed the frame-rate gate. A saved
  * choice only matters when the device can run the stage at all.
