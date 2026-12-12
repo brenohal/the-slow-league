@@ -18,7 +18,7 @@ npm install
 npm run dev        # http://localhost:5173
 npm run build      # regenerates icons, typechecks, builds to dist/
 npm run preview    # serve dist/
-npm test           # 59 unit tests: the race engine, the ticker, the stage rules
+npm test           # 63 unit tests: the race engine, the ticker, the stage rules
 npm run icons      # redraw the PWA icons from scratch
 ```
 
@@ -69,11 +69,12 @@ and nothing is random at runtime — the same clock, the same heat, the same rac
 
 **Loading and fallback.** three.js is a dynamic import, so the first load carries
 none of it. The flat lanes paint the race immediately and stay on screen until
-the stage is ready. Two seconds after the stage starts, an average under 40 fps
-switches to the flat lanes by itself and remembers that choice in
-`localStorage`. `prefers-reduced-motion: reduce` and a browser without WebGL go
-straight to the flat lanes. The camera tabs and a **Flat lanes** toggle let a
-visitor change their mind at any time.
+the stage is ready. The stage then ignores its first half second (shaders
+compiling, the page still painting) and times the next two seconds of real
+drawing; an average under 40 fps switches to the flat lanes by itself and
+remembers that choice in `localStorage`. `prefers-reduced-motion: reduce` and a
+browser without WebGL go straight to the flat lanes. The camera tabs and a
+**Flat lanes** toggle let a visitor change their mind at any time.
 
 ## Layout
 
@@ -109,23 +110,24 @@ Production build:
 
 - first load: **69.4 kB of JavaScript gzipped**, 9.7 kB of CSS, no animation,
   router or canvas library
-- the stage, on demand: **130.7 kB gzipped** (three.js and the twelve snails)
-- 11 412 triangles for the full field, one canvas, no shadows and no MSAA
+- the stage, on demand: **130.8 kB gzipped** (three.js and the twelve snails)
+- 11 676 triangles for the full field, one canvas, no shadows and no MSAA
 
 The frame builder allocates nothing per frame, writes straight to the DOM for
-the tower, and uses Lambert shading rather than a full physical material. In a
-software-rendered browser it holds 50 fps at 390 px; on a GPU it is capped by the
-display.
+the tower, and uses Lambert shading rather than a full physical material. In this
+machine's software renderer the stage measures 44.6 fps at 390 px, so the phone
+layout holds; at 1440 px the same renderer manages about 20 fps and the gate
+hands that window back to the flat lanes. A GPU holds the display's rate.
 
 ## Tests
 
-`npm test` runs 59 Vitest cases: determinism, profile monotonicity, split
+`npm test` runs 63 Vitest cases: determinism, profile monotonicity, split
 inversion, twelve distinct lanes, a winner always inside the flag, finishers in
 time order, commentary order, standings that only move forward, the rarity
 ratio, heat numbering, stable archive rows, the 75% live share, the countdown
 boundaries, the 0.1 cm gap floor, final standings ranked by the clock, the ticker
-line, the view and frame-rate rules, `pickTap`, the follow window, and the
-personality of the field.
+line, the view rules, the frame-rate gate including its warm-up, `pickTap`, the
+follow window, and the personality of the field.
 
 ## Deployed
 
@@ -147,3 +149,5 @@ Live at **https://the-slow-league.vercel.app** — Vercel, static, no server cod
 - The record book covers a 24-hour window, not all time.
 - A software renderer may fail the 40 fps gate and show the flat lanes. That is
   the rule working, not a fault.
+- The install command is `npm install`, not `npm ci`: the lockfile predates
+  three.js and is larger than this repository's upload limit allows to replace.
