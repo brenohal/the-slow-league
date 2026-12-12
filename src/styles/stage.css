@@ -1,7 +1,12 @@
 /* ==========================================================================
-   The 3D stage: one canvas, a broadcast tower, and the flat-lane fallback.
+   The 3D stage: one canvas, a strip of standings, and the flat-lane fallback.
    The paper and the ink do the work; the canvas has no frame of its own.
    ========================================================================== */
+
+.stagewrap {
+  position: relative;
+  background: var(--surface);
+}
 
 .stage3d {
   position: relative;
@@ -40,8 +45,8 @@
 
 .stage3d__hint {
   position: absolute;
-  left: 10px;
-  bottom: 9px;
+  left: 8px;
+  top: 7px;
   margin: 0;
   padding: 2px 5px;
   font-size: 8px;
@@ -53,17 +58,11 @@
   pointer-events: none;
 }
 
-/* ---------- the tower ---------- */
+/* ---------- the standings strip ---------- */
 
 .tower {
-  position: absolute;
-  top: 10px;
-  right: 10px;
-  width: 186px;
-  padding: 5px 7px 6px;
-  background: rgba(242, 237, 227, 0.9);
-  border: 1px solid rgba(23, 20, 15, 0.32);
-  backdrop-filter: blur(2px);
+  background: var(--paper);
+  border-top: 1px solid var(--ink);
 }
 
 .tower__head {
@@ -71,18 +70,24 @@
   align-items: baseline;
   justify-content: space-between;
   gap: 6px;
-  margin: 0 0 3px;
+  margin: 0;
+  padding: 3px 8px;
   font-size: 7.5px;
   font-weight: 600;
   letter-spacing: 0.14em;
   text-transform: uppercase;
   color: var(--muted);
-  border-bottom: 1px solid var(--ink);
-  padding-bottom: 3px;
+  border-bottom: 1px solid var(--hairline);
 }
 
 .tower__head-unit {
   letter-spacing: 0.06em;
+}
+
+/* The tap hint, in the strip header on a phone only. */
+.tower__tap {
+  display: none;
+  letter-spacing: 0.1em;
 }
 
 .tower__list {
@@ -158,6 +163,10 @@
   font-weight: 700;
 }
 
+.tower__row.is-backed {
+  background: var(--surface);
+}
+
 .tower__row.is-backed .tower__name {
   color: var(--vermilion-ink);
   font-weight: 700;
@@ -178,62 +187,106 @@
   }
 }
 
-/* A phone: the tower lies along the top in three columns, over the wall band,
-   so all twelve names, ranks and gaps stay readable without covering the pack. */
+/* ---------- a phone: the strip is under the track, one row of chips ---------- */
+
 @media (max-width: 719px) {
   .stage3d {
     height: 352px;
   }
   .tower {
-    left: 8px;
-    right: 8px;
-    top: 6px;
-    bottom: auto;
-    width: auto;
-    padding: 4px 6px 5px;
+    display: flex;
+    align-items: stretch;
+    gap: 0;
+  }
+  .tower__head {
+    flex: 0 0 auto;
+    flex-direction: column;
+    justify-content: center;
+    gap: 0;
+    padding: 0 7px;
+    border-bottom: 0;
+    border-right: 1px solid var(--hairline);
+    font-size: 7px;
+    letter-spacing: 0.12em;
+    line-height: 1.25;
+  }
+  .tower__head-unit {
+    display: none;
+  }
+  .tower__tap {
+    display: block;
+    color: var(--muted);
   }
   .tower__list {
-    display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    column-gap: 9px;
+    flex: 1 1 auto;
+    flex-direction: row;
+    align-items: stretch;
+    overflow-x: auto;
+    scrollbar-width: none;
+    overscroll-behavior-x: contain;
+  }
+  .tower__list::-webkit-scrollbar {
+    display: none;
+  }
+  .tower__row {
+    flex: 0 0 auto;
+    border-top: 0;
+    border-left: 1px solid var(--hairline);
+  }
+  .tower__row:first-child {
+    border-left: 0;
   }
   .tower__btn {
-    grid-template-columns: 9px minmax(0, 1fr) 36px;
-    gap: 3px;
-    padding: 1.5px 0;
+    grid-template-columns: auto;
+    justify-items: center;
+    gap: 0;
+    width: auto;
+    min-width: 56px;
+    padding: 4px 6px 5px;
     font-size: 8.5px;
+    line-height: 1.15;
+  }
+  .tower__rank {
+    font-size: 10px;
+    line-height: 1;
+  }
+  .tower__name {
+    max-width: 52px;
+    font-size: 8px;
+    letter-spacing: 0;
   }
   .tower__cm {
     display: none;
   }
   .tower__gap {
     font-size: 8px;
+    color: var(--muted);
   }
-  .tower__name {
-    letter-spacing: 0;
+  .tower__row.is-leader .tower__gap {
+    color: var(--vermilion-ink);
   }
-  .tower__head-unit {
+  /* On a phone the hint lives in the strip header, not over the track. */
+  .stage3d__hint {
     display: none;
   }
-  .stage3d__hint {
-    top: auto;
-    bottom: 7px;
-    left: 8px;
-  }
 }
+
+/* ---------- a desk screen: the strip lies over the empty wall band ---------- */
 
 @media (min-width: 720px) {
   .stage3d {
     height: 424px;
   }
-  /* On a desk screen the tower is a strip across the top of the wall, under
-     the camera tabs: two rows of six, out of the way of the finish. */
   .tower {
+    position: absolute;
     top: 8px;
     left: 10px;
     right: 10px;
-    width: auto;
+    z-index: 2;
     padding: 3px 7px 4px;
+    background: rgba(242, 237, 227, 0.9);
+    border: 1px solid rgba(23, 20, 15, 0.32);
+    backdrop-filter: blur(2px);
   }
   .tower__head {
     display: none;
@@ -251,9 +304,6 @@
   .tower__row:nth-child(6n + 1) {
     border-left: 0;
     padding-left: 0;
-  }
-  .tower__row:nth-child(-n + 6) {
-    border-top: 0;
   }
   .tower__btn {
     font-size: 9px;
