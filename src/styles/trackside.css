@@ -1,0 +1,267 @@
+/* ==========================================================================
+   The trackside camera: one runner large, its splits and the rest of the field.
+   ========================================================================== */
+
+.trackside {
+  --tw: clamp(130px, 42vw, 220px);
+  position: relative;
+  padding: var(--s1) var(--s2) var(--s2);
+  background: rgba(242, 237, 227, 0.42);
+}
+
+.trackside__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--s1) var(--s3);
+}
+
+.trackside__name-row {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: var(--s3);
+  margin-top: var(--s1);
+}
+
+.trackside__name {
+  margin: 0;
+  font-size: clamp(2rem, 9vw, 4rem);
+  line-height: 0.94;
+  max-width: 12ch;
+}
+
+.trackside__read {
+  text-align: right;
+  flex: 0 0 auto;
+}
+
+.trackside__dist {
+  font-size: 21px;
+  font-weight: 500;
+  letter-spacing: -0.02em;
+}
+
+.trackside__gap {
+  display: block;
+  font-size: 9.5px;
+  color: var(--muted);
+  letter-spacing: 0.02em;
+}
+
+.trackside__stage {
+  position: relative;
+  height: 148px;
+  margin-top: var(--s2);
+  border-top: var(--hair);
+  border-bottom: var(--hair);
+  overflow: hidden;
+}
+
+.trackside__rail {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 62%;
+  height: 1px;
+  background: var(--hairline);
+}
+
+.trackside__trail {
+  position: absolute;
+  left: 0;
+  top: calc(62% - 4px);
+  height: 4px;
+  width: 100%;
+  transform: scaleX(0);
+  transform-origin: 0 50%;
+  background: linear-gradient(90deg, rgba(176, 58, 34, 0.1), rgba(176, 58, 34, 0.7));
+}
+
+.trackside__snail {
+  position: absolute;
+  top: 62%;
+  left: calc(var(--p, 0) * (100% - var(--tw)));
+  width: var(--tw);
+  transform: translateY(-58%);
+  will-change: left;
+}
+
+.trackside__snail .snailmark {
+  width: 100%;
+  height: auto;
+}
+
+.trackside__leaf {
+  position: absolute;
+  right: 0;
+  top: calc(62% - 28px);
+  color: var(--ink);
+}
+
+.splits {
+  list-style: none;
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 0;
+  margin: 0;
+  padding: var(--s2) 0;
+  border-bottom: var(--hair);
+}
+
+.split {
+  position: relative;
+  padding: 0 0 0 6px;
+  border-left: var(--hair);
+}
+
+.split:first-child {
+  border-left: 0;
+  padding-left: 0;
+}
+
+.split__cm {
+  display: block;
+  font-family: var(--serif);
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 1;
+  color: var(--ink);
+  opacity: 0.32;
+}
+
+.split__unit {
+  font-size: 7px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.split__time {
+  display: block;
+  margin-top: 2px;
+  font-size: 9px;
+  color: var(--muted);
+}
+
+.split.is-passed .split__cm {
+  opacity: 1;
+}
+
+.split.is-passed .split__time {
+  color: var(--vermilion-ink);
+  font-weight: 600;
+}
+
+.split.is-passed::before {
+  content: '';
+  position: absolute;
+  left: -1px;
+  top: 0;
+  width: 2px;
+  height: 16px;
+  background: var(--vermilion);
+}
+
+.split:first-child.is-passed::before {
+  display: none;
+}
+
+.strip {
+  list-style: none;
+  display: flex;
+  gap: 5px;
+  margin: 0;
+  padding: var(--s2) 0;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.strip::-webkit-scrollbar {
+  display: none;
+}
+
+.strip__btn {
+  display: grid;
+  grid-template-columns: 14px 22px auto;
+  grid-template-areas: 'rank mark name' 'rank mark cm';
+  align-items: center;
+  gap: 0 5px;
+  padding: 4px 7px;
+  border: var(--hair);
+  background: var(--paper);
+  color: var(--ink);
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.strip__btn.is-backed {
+  border-color: var(--vermilion);
+}
+
+.strip__rank {
+  grid-area: rank;
+  font-size: 8.5px;
+  color: var(--muted);
+}
+
+.strip__mark {
+  grid-area: mark;
+}
+
+.strip__name {
+  grid-area: name;
+  font-size: 9px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.strip__cm {
+  grid-area: cm;
+  font-size: 8.5px;
+  color: var(--muted);
+}
+
+.trackside__back {
+  appearance: none;
+  background: var(--paper);
+  border: var(--strong);
+  padding: 8px 12px;
+  font-family: var(--sans);
+  font-size: 9px;
+  font-weight: 600;
+  letter-spacing: 0.13em;
+  text-transform: uppercase;
+  color: var(--ink);
+  cursor: pointer;
+}
+
+.trackside__back.is-on {
+  background: var(--vermilion-ink);
+  border-color: var(--vermilion-ink);
+  color: var(--paper);
+}
+
+.trackside__over {
+  font-size: 10.5px;
+  color: var(--muted);
+  margin: var(--s2) 0 0;
+}
+
+@media (min-width: 720px) {
+  .trackside {
+    --tw: 300px;
+    padding: var(--s2) var(--s3) var(--s3);
+  }
+  .trackside__stage {
+    height: 210px;
+  }
+  .split__cm {
+    font-size: 22px;
+  }
+  .split__time {
+    font-size: 10.5px;
+  }
+}
