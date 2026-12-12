@@ -403,13 +403,9 @@ export function mountStage(host: HTMLElement, options: StageOptions): StageHandl
   wallShadow.position.set(50, 0.018, wallZ + 2.1)
   scene.add(wallShadow)
 
-  const ground = new THREE.Mesh(
-    new THREE.PlaneGeometry(170, 60),
-    new THREE.MeshLambertMaterial({ color: 0xf2ede3 }),
-  )
-  ground.rotation.x = -Math.PI / 2
-  ground.position.set(50, 0, 0)
-  scene.add(ground)
+  // No ground plane: the paper gradient behind the canvas is the ground, and a
+  // full-screen lit plane is the first thing a phone without a GPU cannot pay
+  // for. The lanes, bands and shadows carry the floor.
 
   // Every other lane is a shade darker, so twelve lanes read as twelve lanes
   // and not as one pale field with snails on it.
