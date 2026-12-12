@@ -1,16 +1,20 @@
 import { useEffect, useRef } from 'react'
-import { coveredCm, formatCm, gapCm, type Heat } from '../engine/race'
+import { coveredCm, formatCm, type Heat } from '../engine/race'
 import { tickAt } from '../engine/clock'
 import { gapText, snapshotFor, subscribeSnapshot } from '../lib/liveStore'
 import { getSnail } from '../data/snails'
+import { standingGap } from '../stage/logic'
 
 /**
- * The standings tower on the stage. Twelve rows, always in the air, so the
- * leader, the order and the gaps stay readable even when the phone camera is
- * following the pack and half the field is out of shot.
+ * The standings, as one strip of twelve chips.
  *
- * The rows are written by the same snapshot as the track, straight to the DOM.
- * Their `order` is the race position, so the list re-sorts without React.
+ * A phone puts the strip under the track, so no lane is ever hidden; a desk
+ * screen lays it over the empty wall band above the top lane. Either way the
+ * chips are in race order, the leader first, and each one backs its snail.
+ *
+ * The text is written by the same snapshot as the track, straight to the DOM,
+ * and each chip's `order` is its race position, so the strip re-sorts without
+ * React.
  */
 export function StandingsTower({
   heat,
@@ -26,32 +30,31 @@ export function StandingsTower({
   useEffect(() => {
     const list = listRef.current
     if (!list) return
-    type Row = { row: HTMLLIElement; button: HTMLButtonElement; rank: HTMLElement; cm: HTMLElement; gap: HTMLElement }
-    const rows = new Map<string, Row>()
+    type Chip = {
+      row: HTMLLIElement
+      button: HTMLButtonElement
+      rank: HTMLElement
+      cm: HTMLElement
+      gap: HTMLElement
+    }
+    const chips = new Map<string, Chip>()
     list.querySelectorAll<HTMLLIElement>('[data-row]').forEach((row) => {
       const button = row.querySelector('button')
       const rank = row.querySelector<HTMLElement>('[data-rank]')
       const cm = row.querySelector<HTMLElement>('[data-cm]')
       const gap = row.querySelector<HTMLElement>('[data-gap]')
       if (!button || !rank || !cm || !gap) return
-      rows.set(row.dataset.row as string, { row, button, rank, cm, gap })
+      chips.set(row.dataset.row as string, { row, button, rank, cm, gap })
     })
 
     const write = (snap: ReturnType<typeof snapshotFor>) => {
       for (const entry of snap.order) {
-        const node = rows.get(entry.id)
+        const node = chips.get(entry.id)
         if (!node) continue
         node.row.style.order = String(entry.rank)
         node.rank.textContent = String(entry.rank)
         node.cm.textContent = formatCm(coveredCm(entry.progress))
-        // Short enough to stay on one line: leads / leaf / −1.7
-        const gap =
-          entry.rank === 1
-            ? 'leads'
-            : entry.progress >= 1
-              ? 'leaf'
-              : `−${gapCm(snap.leader.progress, entry.progress).toFixed(1)}`
-        node.gap.textContent = gap
+        node.gap.textContent = standingGap(entry.rank, entry.progress, snap.leader.progress)
         node.row.classList.toggle('is-leader', entry.rank === 1)
         const name = getSnail(entry.id)?.name ?? 'A snail'
         node.button.setAttribute(
@@ -69,6 +72,7 @@ export function StandingsTower({
     <div className="tower" aria-label="The standings">
       <p className="tower__head">
         <span>Standings</span>
+        <span className="tower__tap">Tap to back</span>
         <span className="tower__head-unit">Gap · cm</span>
       </p>
       <ol className="tower__list" ref={listRef}>
