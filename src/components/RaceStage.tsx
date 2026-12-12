@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import type { Heat } from '../engine/race'
 import type { Camera } from '../lib/prefs'
 import type { View } from '../stage/logic'
-import { gateVerdict } from '../stage/logic'
+import { fpsGate } from '../stage/logic'
 import type { StageHandle } from '../stage/runtime'
 import { StandingsTower } from './StandingsTower'
 import { Track } from './Track'
@@ -48,6 +48,7 @@ export function RaceStage(props: Props) {
     if (!host) return
     let cancelled = false
     let handle: StageHandle | null = null
+    let probe = 0
 
     import('../stage/runtime')
       .then(({ mountStage }) => {
@@ -58,13 +59,25 @@ export function RaceStage(props: Props) {
           getSelectedId: () => selectedRef.current,
           onBack: (id) => onBackRef.current(id),
           onFirstFinish: (id, time) => finishRef.current(id, time),
-          onFps: (frames, elapsed) => {
-            if (gateVerdict(frames, elapsed) === 'fail') fallbackRef.current('slow')
-          },
           onFatal: () => fallbackRef.current('fatal'),
         })
         handleRef.current = handle
         setReady(true)
+
+        // The frame-rate gate. It starts with the stage, ignores the cold frames
+        // of the first half second, then times two seconds of real drawing. Under
+        // 40 fps the flat lanes take over and the device remembers why.
+        const gate = fpsGate()
+        const step = (now: number) => {
+          const verdict = gate.frame(now)
+          if (verdict === 'wait') {
+            probe = requestAnimationFrame(step)
+            return
+          }
+          host.dataset.fps = gate.fps.toFixed(1)
+          if (verdict === 'fail') fallbackRef.current('slow')
+        }
+        probe = requestAnimationFrame(step)
       })
       .catch(() => {
         if (!cancelled) fallbackRef.current('fatal')
@@ -72,6 +85,7 @@ export function RaceStage(props: Props) {
 
     return () => {
       cancelled = true
+      cancelAnimationFrame(probe)
       handle?.destroy()
       if (handleRef.current === handle) handleRef.current = null
       setReady(false)
@@ -85,8 +99,8 @@ export function RaceStage(props: Props) {
     handleRef.current?.setCamera(camera)
   }, [camera])
 
-  if (view === 'flat') {
-    return camera === 'broadcast' ? (
+  const flat =
+    camera === 'broadcast' ? (
       <Track
         heat={heat}
         backedId={backedId}
@@ -104,35 +118,19 @@ export function RaceStage(props: Props) {
         backedId={backedId}
       />
     )
-  }
+
+  if (view === 'flat') return flat
 
   return (
     <div className="stage3d" ref={hostRef} data-ready={ready}>
-      {!ready ? (
-        // The race is painted at once, in flat lanes, while the stage loads.
-        camera === 'broadcast' ? (
-          <Track
-            heat={heat}
-            backedId={backedId}
-            over={over}
-            onBack={props.onBack}
-            onFirstFinish={props.onFirstFinish}
-          />
-        ) : (
-          <Trackside
-            heat={heat}
-            selectedId={selectedId || heat.runs[0].snail.id}
-            over={over}
-            onSelect={props.onSelect}
-            onBack={props.onBack}
-            backedId={backedId}
-          />
-        )
-      ) : (
+      {ready ? (
         <>
           <p className="stage3d__hint">Tap a snail to back it</p>
           <StandingsTower heat={heat} backedId={backedId} onBack={props.onBack} />
         </>
+      ) : (
+        // The race is painted at once, in flat lanes, while the stage loads.
+        flat
       )}
     </div>
   )
