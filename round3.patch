@@ -1,0 +1,130 @@
+diff --git a/src/pages/Live.tsx b/src/pages/Live.tsx
+index ed1b43b..6be871a 100644
+--- a/src/pages/Live.tsx
++++ b/src/pages/Live.tsx
+@@ -31,6 +31,7 @@ import {
+   snapshotFor,
+   subscribeSnapshot,
+   surname,
++  type Snapshot,
+ } from '../lib/liveStore'
+ import { hasSeenHeat, markHeatSeen, readCamera, writeCamera, type Camera } from '../lib/prefs'
+ import { crowdSwell, splitTick } from '../lib/sound'
+@@ -76,6 +77,44 @@ function LeaderTitle({ heat }: { heat: Heat }) {
+   return <span ref={ref}>{surname(nameOf(heat.runs[0].snail.id))}</span>
+ }
+ 
++/**
++ * The ticker says what happened, in the language of the thing that happened.
++ * While the leader is still out on the course it is a lead; once the leader is
++ * at the leaf the ticker is a finish, and it counts the chase back from the leaf.
++ */
++export function tickerLine(snap: Snapshot): string {
++  const lead = snap.leader
++  const second = snap.second
++  const leadName = surname(nameOf(lead.id)).toUpperCase()
++  if (lead.progress >= 1) {
++    if (!second) return `${leadName} AT THE LEAF`
++    const chaseName = surname(nameOf(second.id)).toUpperCase()
++    if (second.progress >= 1) return `${leadName} AT THE LEAF · ${chaseName} AT THE LEAF`
++    return `${leadName} AT THE LEAF · ${chaseName} ${gapCm(lead.progress, second.progress).toFixed(1)} CM BACK`
++  }
++  const chase = second
++    ? ` · ${gapCm(lead.progress, second.progress).toFixed(1)} CM ON ${surname(nameOf(second.id)).toUpperCase()}`
++    : ''
++  return `${leadName} LEADS · ${formatCm(coveredCm(lead.progress))} CM${chase}`
++}
++
++/** The caption inside the track panel: the same snapshot, the same leader. */
++function TrackNote({ heat, over }: { heat: Heat; over: boolean }) {
++  const ref = useRef<HTMLSpanElement>(null)
++  useEffect(() => {
++    return subscribeSnapshot(heat, (snap) => {
++      const el = ref.current
++      if (!el || over) return
++      el.textContent = `${nameOf(snap.leader.id)} leads · going damp · 14°C`
++    })
++  }, [heat, over])
++  return (
++    <span className="rule-label__note" ref={ref}>
++      {`${nameOf(snapshotFor(heat, tickAt(Date.now())).leader.id)} leads · going damp · 14°C`}
++    </span>
++  )
++}
++
+ /** The sticky line, written by the same snapshot as the headline. */
+ function TickerLine({ heat, over }: { heat: Heat; over: boolean }) {
+   const ref = useRef<HTMLSpanElement>(null)
+@@ -87,11 +126,7 @@ function TickerLine({ heat, over }: { heat: Heat; over: boolean }) {
+         el.textContent = `${surname(nameOf(heat.winnerId)).toUpperCase()} WINS · ${formatTime(heat.winningTime)}`
+         return
+       }
+-      const lead = snap.leader
+-      const second = snap.second
+-      const gap = second ? gapCm(lead.progress, second.progress).toFixed(1) : '0.0'
+-      const chase = second ? ` · ${gap} CM ON ${surname(nameOf(second.id)).toUpperCase()}` : ''
+-      el.textContent = `${surname(nameOf(lead.id)).toUpperCase()} LEADS · ${formatCm(coveredCm(lead.progress))} CM${chase}`
++      el.textContent = tickerLine(snap)
+     })
+   }, [heat, over])
+   return (
+@@ -249,7 +284,6 @@ export function Live() {
+   }, [heat])
+ 
+   const winner = getSnail(heat.winnerId)!
+-  const leaderNow = getSnail(snapshotFor(heat, tickAt(Date.now())).leader.id)!
+   const armedHeat = over ? nextHeat : heat
+ 
+   const jump = () => {
+@@ -344,11 +378,13 @@ export function Live() {
+         <div className="trackband__bar wrap">
+           <div className="rule-label rule-label--flush">
+             <h2 className="rule-label__text">The track</h2>
+-            <span className="rule-label__note">
+-              {over
+-                ? `Won by ${winner.name} in ${formatTime(heat.winningTime)}`
+-                : `${leaderNow.name} leads · going damp · 14°C`}
+-            </span>
++            {over ? (
++              <span className="rule-label__note">
++                {`Won by ${winner.name} in ${formatTime(heat.winningTime)}`}
++              </span>
++            ) : (
++              <TrackNote heat={heat} over={over} />
++            )}
+           </div>
+           <div className="camera" role="group" aria-label="Camera">
+             <button
+diff --git a/src/styles.css b/src/styles.css
+index d72af53..ca0c572 100644
+--- a/src/styles.css
++++ b/src/styles.css
+@@ -468,6 +468,28 @@ main {
+   }
+ }
+ 
++/* A desk screen has less room than it looks: the first lane has to be in view
++   at 1440 x 900 without a scroll, so the hero gives back what it can. */
++@media (min-width: 900px) {
++  .hero {
++    padding-top: 22px;
++    padding-bottom: 16px;
++  }
++  .hero__title {
++    margin-top: 8px;
++    font-size: clamp(52px, 4.8vw, 72px);
++  }
++  .hero__deck {
++    margin-top: 12px;
++    max-width: 66ch;
++    font-size: 1.02rem;
++    line-height: 1.45;
++  }
++  .trackband {
++    margin-top: 16px;
++  }
++}
++
+ /* ---------- figures band ---------- */
+ 
+ .band {
