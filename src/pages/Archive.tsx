@@ -128,7 +128,9 @@ export function Archive() {
                   </Link>
                   <span className="house">{row.winnerHouse}</span>
                 </td>
-                <td className="num ta-r">{formatTime(row.winningTime)}</td>
+                <td className="num ta-r" data-leaf={row.finishers}>
+                  {formatTime(row.winningTime)}
+                </td>
                 <td className="num ta-r col-leaf">{row.finishers}</td>
               </tr>
             ))}
