@@ -18,7 +18,7 @@ import { FPS_SAMPLE_MS, followWindow, motionFor, pickTap } from './logic'
 const LANE_PITCH = 3
 const LANE_SPAN = LANE_PITCH * 11
 const FOV = 30
-const ELEV_BROADCAST = 1.03
+const ELEV_BROADCAST = 0.99
 const ELEV_TRACKSIDE = 0.26
 const SPEED_SAMPLE_S = 0.06
 
@@ -256,14 +256,14 @@ function addAccessory(look: SnailLook, shellGroup: THREE.Group, shared: Shared) 
 function makeRig(look: SnailLook, lane: number, shared: Shared): Rig {
   // A little larger than life, so a snail still reads as a character at the
   // whole-course framing. The lanes have the room for it.
-  const size = look.scale * 1.15
+  const size = look.scale * 1.24
   const group = new THREE.Group()
 
   const bodyMaterial = new THREE.MeshLambertMaterial({ color: look.body })
   const body = new THREE.Mesh(shared.body, bodyMaterial)
   const bodyBaseY = 0.44 * size
   body.position.y = bodyBaseY
-  body.scale.set(1.28 * size, 0.8 * size, 0.9 * size)
+  body.scale.set(1.22 * size, 0.68 * size, 0.84 * size)
   group.add(body)
 
   // Lambert, not standard: one pass of cheap shading leaves the frame budget
@@ -344,9 +344,10 @@ function fitDistance(camera: THREE.PerspectiveCamera, span: number, elev: number
   const fovY = (camera.fov * Math.PI) / 180
   const fovX = 2 * Math.atan(Math.tan(fovY / 2) * camera.aspect)
   const distX = span / 2 / Math.tan(fovX / 2)
-  const depth = LANE_SPAN * Math.sin(elev) + 4
-  const distY = depth / 2 / Math.tan(fovY / 2)
-  return Math.max(16, Math.max(distX, distY) * 1.03)
+  // A little extra depth room: the front lane must not sit on the bottom edge.
+  const depth = LANE_SPAN * Math.sin(elev) + 6
+  const distY = (depth / 2 / Math.tan(fovY / 2)) * 1.12
+  return Math.max(16, Math.max(distX, distY) * 1.02)
 }
 
 export function mountStage(host: HTMLElement, options: StageOptions): StageHandle {
@@ -445,16 +446,20 @@ export function mountStage(host: HTMLElement, options: StageOptions): StageHandl
     transparent: true,
     opacity: 0.5,
   })
-  const rulerZ = LANE_SPAN / 2 + 1.4
+  // The scale sits at the back of the wall, under the top lane, where a close
+  // camera can always see it. A near ruler falls off the bottom of a phone.
+  const rulerZ = -LANE_SPAN / 2 - 2.8
   for (let cm = 0; cm <= 100; cm += 5) {
     const long = cm % 25 === 0
     const tick = new THREE.Mesh(long ? longTickGeometry : tickGeometry, tickMaterial)
     tick.position.set(cm, 0.02, rulerZ)
     scene.add(tick)
   }
+  // The numbers sit on the wall itself, above the top lane, so a close phone
+  // camera never cuts them.
   for (const mark of [0, 25, 50, 75, 100]) {
-    const label = labelSprite(String(mark), 5)
-    label.position.set(mark, 1.1, rulerZ + 1.9)
+    const label = labelSprite(String(mark), 5.2)
+    label.position.set(mark, 2.6, rulerZ - 0.9)
     scene.add(label)
   }
 
@@ -578,7 +583,7 @@ export function mountStage(host: HTMLElement, options: StageOptions): StageHandl
 
       // Breathing, and the foot ripple that moves the whole body.
       const breathe = 1 + Math.sin(step * 2) * 0.045
-      rig.body.scale.y = 0.8 * rig.look.scale * breathe
+      rig.body.scale.y = 0.68 * rig.look.scale * breathe
       rig.body.position.y = rig.bodyBaseY + Math.sin(step * 2 + 0.4) * 0.012
 
       // The shell leads the body by a fraction of a step, then settles back.
@@ -657,7 +662,7 @@ export function mountStage(host: HTMLElement, options: StageOptions): StageHandl
       1.4 + distance * Math.sin(elev),
       distance * Math.cos(elev),
     )
-    camera.lookAt(centre, view === 'trackside' ? 1.8 : 1.2, 0)
+    camera.lookAt(centre, view === 'trackside' ? 1.8 : 0.75, 0)
 
     renderer.render(scene, camera)
     if (!host.dataset.triangles) {
