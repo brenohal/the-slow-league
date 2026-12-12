@@ -244,18 +244,25 @@ Live at **https://the-slow-league.vercel.app** — Vercel, static, no server cod
 `/`, `/archive`, `/snail/:id` and `/about` all load directly; the rewrite in
 `vercel.json` sends unknown paths to `index.html`.
 
-The deployment repository is a thin shell around the source. `build.js` checks a
-frozen brotli payload (`part*.b64`, sha256 verified) and unpacks it as `src.tar`;
-`scripts/patch-head.mjs` then brings the unpacked `index.html` in step with this
-tree; `npm run build` writes `dist`.
+The repository is the app. `npm ci` installs from `package-lock.json` and
+`npm run build` runs the icon script, `tsc -b` and Vite into `dist`. Nothing is
+assembled from a payload and no patch script runs in the build.
+
+Automatic deployments on push are switched off in this Vercel project
+(`gitProviderOptions.createDeployments = disabled`), so a deploy is started with
+a Vercel deployment pinned to the commit; the build is the normal one above.
 
 ## Screenshots
 
-All three were taken from the production URL.
+All of these were taken from the production URL.
 
 - `docs/live-mobile.png` — live view at 390×844
-- `docs/live-desktop.png` — live view at 1440×1000
+- `docs/live-desktop.png` — live view at 1440×900
 - `docs/archive.png` — archive and record book at 1440
+- `docs/ticket.png` — the ticket sheet tearing out, 390×844
+- `docs/gate-off.png` — the OFF stamp at the gate, 1440×900
+- `docs/lead-change.png` — the lead-change bar, 1440×900
+- `docs/photo-finish.png` — the photo finish, 1440×900
 
 ## Known rough edges
 

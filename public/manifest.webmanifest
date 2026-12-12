@@ -1,7 +1,7 @@
 {
   "name": "The Slow League",
   "short_name": "Slow League",
-  "description": "Live snail racing, broadcast from the garden wall. A heat every three minutes.",
+  "description": "Live snail racing, broadcast from the garden wall. A heat every two minutes.",
   "id": "/",
   "start_url": "/",
   "scope": "/",
