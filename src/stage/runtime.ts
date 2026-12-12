@@ -470,12 +470,19 @@ export function mountStage(host: HTMLElement, options: StageOptions): StageHandl
   finishTexture.colorSpace = THREE.SRGBColorSpace
   finishTexture.wrapT = THREE.RepeatWrapping
   finishTexture.repeat.set(1, 9)
+  // The finish stands up: a vertical band at one hundred centimetres that turns
+  // to face the camera every frame. Flat on the ground it drew as a long
+  // diagonal that ran off the track and into the sand on a wide screen.
   const finish = new THREE.Mesh(
-    new THREE.PlaneGeometry(0.9, LANE_SPAN + LANE_PITCH),
-    new THREE.MeshBasicMaterial({ map: finishTexture, transparent: true }),
+    new THREE.PlaneGeometry(0.8, 4.2),
+    new THREE.MeshBasicMaterial({
+      map: finishTexture,
+      transparent: true,
+      depthWrite: false,
+      side: THREE.DoubleSide,
+    }),
   )
-  finish.rotation.x = -Math.PI / 2
-  finish.position.set(100, 0.025, 0)
+  finish.position.set(100, 2.1, 0)
   scene.add(finish)
 
   const startLine = new THREE.Mesh(
@@ -626,8 +633,8 @@ export function mountStage(host: HTMLElement, options: StageOptions): StageHandl
     flag.position.set(leaderX, 0, leaderLane)
     flag.rotation.z = Math.sin(secs * 1.3) * 0.04
 
-    // Camera: the whole course on a desk screen, the pack on a phone, one
-    // runner when the trackside camera is on.
+    // Camera: the pack at every width, one runner when the trackside camera is
+    // on. The leader stays in shot because the window is built around it.
     const width = host.clientWidth
     let wantCentre = 51
     let wantSpan = 112
@@ -638,12 +645,15 @@ export function mountStage(host: HTMLElement, options: StageOptions): StageHandl
       wantCentre = rig ? rig.group.position.x : 50
       wantSpan = width < 720 ? 20 : 26
       wantElev = ELEV_TRACKSIDE
-    } else if (width < 720) {
+    } else {
+      // Both widths follow the pack. A desk screen takes a wider window, so the
+      // leader and the chase are both in shot and the frame is not empty sand.
       const window = followWindow(
         options.heat.runs.map((run) => (snap.byId.get(run.snail.id)?.progress ?? 0) * COURSE_CM),
       )
       wantCentre = window.center
-      wantSpan = window.span
+      wantSpan =
+        width >= 720 ? Math.min(64, Math.max(40, window.span * 1.8)) : window.span
     }
 
     // Ease rather than cut: a change of leader must not snap the camera.
@@ -659,6 +669,10 @@ export function mountStage(host: HTMLElement, options: StageOptions): StageHandl
       distance * Math.cos(elev),
     )
     camera.lookAt(centre, view === 'trackside' ? 1.8 : 0.75, 0)
+
+    // The finish band is a billboard: a straight vertical stripe at every
+    // framing, never a diagonal.
+    finish.quaternion.copy(camera.quaternion)
 
     renderer.render(scene, camera)
     if (!host.dataset.triangles) {
