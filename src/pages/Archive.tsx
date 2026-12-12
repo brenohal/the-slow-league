@@ -30,9 +30,8 @@ export function Archive() {
           to the hundredth.
         </h1>
         <p className="lede">
-          Results are drawn from the clock itself, so this page is the same on every
-          visit and on every device. Nothing here is stored. Everything here has
-          already happened.
+          Drawn from the clock, so the page is the same on every device. Nothing is
+          stored, and all of it has already happened.
         </p>
       </section>
 
