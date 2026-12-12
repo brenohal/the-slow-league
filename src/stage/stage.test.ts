@@ -1,6 +1,9 @@
 import { describe, expect, it } from 'vitest'
 import {
   FPS_FLOOR,
+  FPS_SAMPLE_MS,
+  FPS_WARMUP_MS,
+  fpsGate,
   gateVerdict,
   followWindow,
   initialView,
@@ -60,6 +63,48 @@ describe('the frame-rate gate', () => {
   it('judges the average, not one slow frame', () => {
     expect(gateVerdict(119, 2400)).toBe('pass')
     expect(gateVerdict(95, 2400)).toBe('fail')
+  })
+
+  it('skips a short warm-up before it starts counting', () => {
+    // The stage waits out the shader compile, then times two seconds of drawing.
+    expect(FPS_WARMUP_MS).toBeGreaterThan(0)
+    expect(FPS_WARMUP_MS).toBeLessThan(FPS_SAMPLE_MS / 2)
+    expect(FPS_SAMPLE_MS).toBe(2000)
+  })
+
+  it('is not fooled by a page that is still loading', () => {
+    const gate = fpsGate()
+    // Half a second of cold frames at 30 fps: compiling shaders, painting.
+    for (let t = 0; t <= FPS_WARMUP_MS; t += 33) gate.frame(t)
+    // Then a warm stage at 60 fps for two seconds.
+    let t = FPS_WARMUP_MS
+    let verdict = gate.frame(t)
+    for (let i = 0; i < 125; i++) {
+      t += 16
+      verdict = gate.frame(t)
+    }
+    expect(verdict).toBe('pass')
+    expect(gate.fps).toBeGreaterThan(55)
+  })
+
+  it('still fails a stage that crawls once it is warm', () => {
+    const gate = fpsGate()
+    let t = 0
+    let verdict = gate.frame(t)
+    for (let i = 0; i < 80; i++) {
+      t += 33
+      verdict = gate.frame(t)
+    }
+    expect(verdict).toBe('fail')
+    expect(gate.fps).toBeLessThan(FPS_FLOOR)
+  })
+
+  it('decides once and keeps its answer', () => {
+    const gate = fpsGate()
+    for (let t = 0; t < 2600; t += 16) gate.frame(t)
+    const first = gate.fps
+    for (let t = 2600; t < 5000; t += 33) gate.frame(t)
+    expect(gate.fps).toBe(first)
   })
 })
 
