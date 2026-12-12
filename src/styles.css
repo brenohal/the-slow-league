@@ -468,6 +468,28 @@ main {
   }
 }
 
+/* A desk screen has less room than it looks: the first lane has to be in view
+   at 1440 x 900 without a scroll, so the hero gives back what it can. */
+@media (min-width: 900px) {
+  .hero {
+    padding-top: 22px;
+    padding-bottom: 16px;
+  }
+  .hero__title {
+    margin-top: 8px;
+    font-size: clamp(52px, 4.8vw, 72px);
+  }
+  .hero__deck {
+    margin-top: 12px;
+    max-width: 66ch;
+    font-size: 1.02rem;
+    line-height: 1.45;
+  }
+  .trackband {
+    margin-top: 16px;
+  }
+}
+
 /* ---------- figures band ---------- */
 
 .band {
