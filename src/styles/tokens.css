@@ -1,0 +1,324 @@
+/* ==========================================================================
+   The Slow League — tokens, type and the few shared objects.
+   One spacing scale, one set of rule weights, one button.
+   ========================================================================== */
+
+:root {
+  /* Paper and ink. */
+  --paper: #f2ede3;
+  --ink: #17140f;
+  --surface: #ede6d8;
+  --hairline: #d3cab8;
+
+  /* Text. Ratios are against the surface each token sits on. */
+  --muted: #5c5447; /* 6.40:1 on paper, 6.01:1 on surface */
+  --vermilion: #b03a22; /* 5.18:1 on paper, and for paper on it */
+  --vermilion-ink: #a2321d; /* 5.98:1 on paper */
+  --on-ink: #eee8dd; /* 13:1 on ink */
+  --on-ink-dim: #c3bbae; /* 9.4:1 on ink */
+  --body-text: #3b352c;
+
+  /* Spacing. Nothing in this stylesheet picks a number that is not here. */
+  --s1: 4px;
+  --s2: 8px;
+  --s3: 12px;
+  --s4: 16px;
+  --s5: 24px;
+  --s6: 32px;
+  --s7: 48px;
+  --s8: 64px;
+
+  /* Rule weights: hairline between neighbours, ink around a block, 2 px at a
+     page edge. */
+  --hair: 1px solid var(--hairline);
+  --strong: 1px solid var(--ink);
+  --heavy: 2px solid var(--ink);
+
+  --serif: 'Fraunces Variable', 'Fraunces', Georgia, 'Times New Roman', serif;
+  --sans: 'Inter Variable', Inter, system-ui, -apple-system, 'Segoe UI', sans-serif;
+
+  --pad: clamp(14px, 4vw, 48px);
+  --maxw: 1400px;
+  --ease: cubic-bezier(0.22, 0.61, 0.36, 1);
+
+  /* Chrome is measured once and reused by every sticky offset. */
+  --header-h: 40px;
+  --tabs-h: 27px;
+  --ticker-h: 26px;
+  --chrome-h: 94px;
+  --lane-h: 41px;
+}
+
+@media (min-width: 720px) {
+  :root {
+    --header-h: 60px;
+    --tabs-h: 0px;
+    --ticker-h: 30px;
+    --chrome-h: 91px;
+    --lane-h: 43px;
+  }
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  margin: 0;
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--sans);
+  font-size: 16px;
+  line-height: 1.55;
+  overflow-x: clip;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+}
+
+/* Paper tooth. A little grain so the screen reads as stock, not pixels. */
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  opacity: 0.038;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='140' height='140' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+img,
+svg {
+  display: block;
+  max-width: 100%;
+}
+
+a {
+  color: inherit;
+}
+
+button {
+  font: inherit;
+}
+
+:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 2px;
+}
+
+main {
+  min-height: 60vh;
+}
+
+/* ---------- type ---------- */
+
+.display {
+  font-family: var(--serif);
+  font-weight: 600;
+  font-variation-settings: 'SOFT' 0, 'WONK' 0, 'opsz' 96;
+  letter-spacing: -0.026em;
+  word-spacing: 0.03em;
+  line-height: 0.98;
+  font-optical-sizing: auto;
+}
+
+.kicker {
+  font-family: var(--sans);
+  font-size: 9.5px;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  line-height: 1.25;
+  text-transform: uppercase;
+  color: var(--muted);
+  margin: 0;
+}
+
+.num {
+  font-variant-numeric: tabular-nums lining-nums;
+  font-feature-settings: 'tnum' 1, 'lnum' 1;
+}
+
+.unit {
+  font-size: 0.74em;
+  color: var(--muted);
+  letter-spacing: 0.02em;
+}
+
+.ta-r {
+  text-align: right;
+}
+
+.dot-sep {
+  display: inline-block;
+  width: 3px;
+  height: 3px;
+  border-radius: 50%;
+  background: var(--muted);
+  vertical-align: 2px;
+  opacity: 0.7;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.skiplink {
+  position: absolute;
+  left: -9999px;
+  top: 0;
+}
+
+.skiplink:focus {
+  left: 12px;
+  top: 8px;
+  z-index: 100;
+  background: var(--ink);
+  color: var(--paper);
+  padding: 10px 14px;
+  font-size: 11px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  text-decoration: none;
+}
+
+.wrap {
+  width: 100%;
+  max-width: var(--maxw);
+  margin-inline: auto;
+  padding-inline: var(--pad);
+}
+
+.textlink {
+  color: var(--ink);
+  text-decoration: none;
+  border-bottom: 1px solid var(--vermilion);
+  padding-bottom: 1px;
+}
+
+/* ---------- rules: one treatment for every labelled band ---------- */
+
+.rule-label {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--s2);
+  border-top: var(--strong);
+  padding-top: var(--s1);
+  margin-bottom: var(--s2);
+}
+
+.rule-label--flush {
+  border-top: 0;
+  padding-top: 0;
+  margin-bottom: 0;
+}
+
+.rule-label__text {
+  margin: 0;
+  font-family: var(--sans);
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--ink);
+}
+
+.rule-label__note {
+  font-size: 9px;
+  letter-spacing: 0.04em;
+  color: var(--muted);
+  text-align: right;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* ---------- the button ---------- */
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--s1);
+  padding: 9px 14px;
+  background: var(--ink);
+  color: var(--paper);
+  border: 1px solid var(--ink);
+  border-radius: 2px;
+  font-family: var(--sans);
+  font-size: 9.5px;
+  font-weight: 600;
+  letter-spacing: 0.13em;
+  text-transform: uppercase;
+  text-decoration: none;
+  cursor: pointer;
+  transition: background 200ms var(--ease), border-color 200ms var(--ease);
+}
+
+.btn:hover {
+  background: var(--vermilion-ink);
+  border-color: var(--vermilion-ink);
+  color: var(--paper);
+}
+
+.btn:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+
+.btn--inline {
+  width: auto;
+}
+
+.btn--wide {
+  width: 100%;
+}
+
+.textbtn {
+  appearance: none;
+  background: none;
+  border: 0;
+  border-bottom: 1px solid var(--ink);
+  padding: 0 0 2px;
+  margin-top: var(--s3);
+  font-family: var(--sans);
+  font-size: 9.5px;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--ink);
+  cursor: pointer;
+}
+
+/* ---------- motion ---------- */
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+    scroll-behavior: auto !important;
+  }
+
+  .live-dot,
+  .ticket__caret {
+    animation: none !important;
+  }
+}
