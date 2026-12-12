@@ -13,6 +13,7 @@ const sha = crypto.createHash('sha256').update(raw).digest('hex')
 if (sha !== EXPECTED) {
   throw new Error('bundle checksum mismatch: got ' + sha)
 }
+
 fs.writeFileSync('src.tar', zlib.brotliDecompressSync(raw))
 
 let extract = 'tar xf src.tar'
@@ -20,6 +21,10 @@ if (fs.existsSync('overlay.b64')) {
   fs.writeFileSync('overlay.tar', zlib.brotliDecompressSync(Buffer.from(read('overlay.b64'), 'base64')))
   extract += ' && tar xf overlay.tar --overwrite'
 }
-
 execSync(extract, { stdio: 'inherit' })
+
+// The source is already on disk. Leaving a real archive behind lets a legacy
+// second extraction in the build command put the old files back, so blank it.
+fs.writeFileSync('src.tar', Buffer.alloc(1024))
+
 console.log('decoded bytes', raw.length, 'sha', sha)
