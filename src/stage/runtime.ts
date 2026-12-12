@@ -485,11 +485,19 @@ export function mountStage(host: HTMLElement, options: StageOptions): StageHandl
   finish.position.set(100, 2.1, 0)
   scene.add(finish)
 
+  // The start stands up as well. Laid flat it drew as a dark diagonal that
+  // leaned out of the left edge of the stage.
   const startLine = new THREE.Mesh(
-    new THREE.BoxGeometry(0.14, 0.02, LANE_SPAN + LANE_PITCH),
-    new THREE.MeshBasicMaterial({ color: 0x17140f, transparent: true, opacity: 0.5 }),
+    new THREE.PlaneGeometry(0.4, 2.2),
+    new THREE.MeshBasicMaterial({
+      color: 0x17140f,
+      transparent: true,
+      opacity: 0.42,
+      depthWrite: false,
+      side: THREE.DoubleSide,
+    }),
   )
-  startLine.position.set(0, 0.02, 0)
+  startLine.position.set(0, 1.1, 0)
   scene.add(startLine)
 
   // A lettuce, in three leaves: enough to read as the prize at this size.
@@ -646,14 +654,20 @@ export function mountStage(host: HTMLElement, options: StageOptions): StageHandl
       wantSpan = width < 720 ? 20 : 26
       wantElev = ELEV_TRACKSIDE
     } else {
-      // Both widths follow the pack. A desk screen takes a wider window, so the
-      // leader and the chase are both in shot and the frame is not empty sand.
-      const window = followWindow(
-        options.heat.runs.map((run) => (snap.byId.get(run.snail.id)?.progress ?? 0) * COURSE_CM),
+      // Both widths follow the pack. A desk screen takes a wider window and is
+      // centred on the middle of the pack, so the sand is even on both sides;
+      // a phone keeps the leader near the right edge.
+      const xs = options.heat.runs.map(
+        (run) => (snap.byId.get(run.snail.id)?.progress ?? 0) * COURSE_CM,
       )
-      wantCentre = window.center
-      wantSpan =
-        width >= 720 ? Math.min(64, Math.max(40, window.span * 1.8)) : window.span
+      const window = followWindow(xs)
+      const wide = width >= 720
+      const mid = xs.length ? (Math.min(...xs) + Math.max(...xs)) / 2 : 50
+      wantSpan = wide ? Math.min(64, Math.max(40, window.span * 1.8)) : window.span
+      const half = wantSpan / 2
+      wantCentre = wide
+        ? Math.max(half - 6, Math.min(100 - half + 6, mid))
+        : window.center
     }
 
     // Ease rather than cut: a change of leader must not snap the camera.
@@ -670,9 +684,10 @@ export function mountStage(host: HTMLElement, options: StageOptions): StageHandl
     )
     camera.lookAt(centre, view === 'trackside' ? 1.8 : 0.75, 0)
 
-    // The finish band is a billboard: a straight vertical stripe at every
-    // framing, never a diagonal.
+    // Both bands are billboards: straight vertical stripes at every framing,
+    // never diagonals.
     finish.quaternion.copy(camera.quaternion)
+    startLine.quaternion.copy(camera.quaternion)
 
     renderer.render(scene, camera)
     if (!host.dataset.triangles) {
