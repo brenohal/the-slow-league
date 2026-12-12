@@ -1,0 +1,190 @@
+import { describe, expect, it } from 'vitest'
+import {
+  FPS_FLOOR,
+  gateVerdict,
+  followWindow,
+  initialView,
+  isTapMove,
+  motionFor,
+  pickTap,
+  type Personality,
+} from './logic'
+import { LOOKS, lookFor } from './params'
+import { SNAILS } from '../data/snails'
+
+const steady: Personality = { cadence: 1, lift: 0.5, shy: 0.5 }
+
+describe('the view the page starts in', () => {
+  it('uses the stage when the device can run it', () => {
+    expect(initialView(null, { reducedMotion: false, webgl: true })).toBe('stage')
+  })
+
+  it('honours a remembered choice of flat lanes', () => {
+    expect(initialView('flat', { reducedMotion: false, webgl: true })).toBe('flat')
+  })
+
+  it('turns the stage on again when the saved choice is the stage', () => {
+    expect(initialView('stage', { reducedMotion: false, webgl: true })).toBe('stage')
+  })
+
+  it('never uses the stage under reduced motion, whatever is saved', () => {
+    expect(initialView('stage', { reducedMotion: true, webgl: true })).toBe('flat')
+    expect(initialView(null, { reducedMotion: true, webgl: true })).toBe('flat')
+  })
+
+  it('never uses the stage without WebGL, whatever is saved', () => {
+    expect(initialView('stage', { reducedMotion: false, webgl: false })).toBe('flat')
+    expect(initialView(null, { reducedMotion: false, webgl: false })).toBe('flat')
+  })
+})
+
+describe('the frame-rate gate', () => {
+  it('waits for the full two seconds', () => {
+    expect(gateVerdict(0, 0)).toBe('wait')
+    expect(gateVerdict(90, 1999)).toBe('wait')
+  })
+
+  it('fails a stage under forty frames a second', () => {
+    expect(gateVerdict(79, 2000)).toBe('fail')
+    expect(gateVerdict(30, 2000)).toBe('fail')
+    expect(gateVerdict(0, 2000)).toBe('fail')
+  })
+
+  it('passes at the floor and above it', () => {
+    expect(gateVerdict(80, 2000)).toBe('pass')
+    expect(FPS_FLOOR).toBe(40)
+    expect(gateVerdict(120, 2000)).toBe('pass')
+    expect(gateVerdict(200, 4000)).toBe('pass')
+  })
+
+  it('judges the average, not one slow frame', () => {
+    expect(gateVerdict(119, 2400)).toBe('pass')
+    expect(gateVerdict(95, 2400)).toBe('fail')
+  })
+})
+
+describe('tapping a snail', () => {
+  const targets = [
+    { id: 'a', x: 100, y: 100 },
+    { id: 'b', x: 200, y: 100 },
+  ]
+
+  it('backs the snail under the finger', () => {
+    expect(pickTap(targets, 108, 104)).toBe('a')
+    expect(pickTap(targets, 196, 96)).toBe('b')
+  })
+
+  it('backs the nearer snail when two overlap', () => {
+    const close = [
+      { id: 'a', x: 100, y: 100 },
+      { id: 'b', x: 112, y: 100 },
+    ]
+    expect(pickTap(close, 110, 100)).toBe('b')
+    expect(pickTap(close, 101, 100)).toBe('a')
+  })
+
+  it('does nothing on paper', () => {
+    expect(pickTap(targets, 150, 100)).toBeNull()
+    expect(pickTap(targets, 400, 400)).toBeNull()
+    expect(pickTap([], 10, 10)).toBeNull()
+  })
+
+  it('separates a tap from a drag', () => {
+    expect(isTapMove(0, 0)).toBe(true)
+    expect(isTapMove(6, 6)).toBe(true)
+    expect(isTapMove(30, 0)).toBe(false)
+  })
+})
+
+describe('the phone camera follows the pack', () => {
+  it('shows every snail in a tight pack', () => {
+    const window = followWindow([46.6, 44.9])
+    const left = window.center - window.span / 2
+    const right = window.center + window.span / 2
+    expect(left).toBeLessThan(44.9)
+    expect(right).toBeGreaterThan(46.6)
+    expect(window.span).toBeGreaterThanOrEqual(26)
+  })
+
+  it('keeps the leader in frame when the field is spread out', () => {
+    const xs = [0, 12, 25.2, 40, 61, 78.4, 99.9]
+    const window = followWindow(xs)
+    const left = window.center - window.span / 2
+    const right = window.center + window.span / 2
+    for (const x of xs) {
+      expect(x).toBeGreaterThanOrEqual(left)
+      expect(x).toBeLessThanOrEqual(right)
+    }
+    expect(window.span).toBeLessThanOrEqual(112)
+  })
+
+  it('never runs far past the ends of the wall', () => {
+    const start = followWindow([0, 3, 6])
+    expect(start.center - start.span / 2).toBeGreaterThan(-14)
+    const finish = followWindow([99, 99.9, 100])
+    expect(finish.center + finish.span / 2).toBeLessThan(114)
+  })
+
+  it('has a sensible answer for an empty field', () => {
+    expect(followWindow([])).toEqual({ center: 50, span: 26 })
+  })
+})
+
+describe('personality', () => {
+  it('quickens and lifts at the front', () => {
+    const lead = motionFor({ rank: 1, speed: 1.2, personality: steady })
+    const mid = motionFor({ rank: 6, speed: 1.2, personality: steady })
+    expect(lead.cadence).toBeGreaterThan(mid.cadence)
+    expect(lead.lift).toBeGreaterThan(0)
+    expect(mid.lift).toBe(0)
+    expect(lead.head).toBe(0)
+  })
+
+  it('puts the head down at the back', () => {
+    const back = motionFor({ rank: 12, speed: 1.2, personality: steady })
+    const mid = motionFor({ rank: 6, speed: 1.2, personality: steady })
+    expect(back.cadence).toBeLessThan(mid.cadence)
+    expect(back.head).toBeLessThan(0)
+    expect(back.retract).toBeGreaterThan(0)
+  })
+
+  it('thinks when it has stopped, and lifts its head', () => {
+    const stopped = motionFor({ rank: 4, speed: 0, personality: steady })
+    expect(stopped.thinking).toBe(true)
+    expect(stopped.cadence).toBeLessThan(steady.cadence)
+    expect(stopped.head).toBeGreaterThan(0)
+  })
+
+  it('keeps the stalks inside their travel', () => {
+    for (const rank of [1, 6, 12]) {
+      const motion = motionFor({ rank, speed: 0.5, personality: { cadence: 1, lift: 1, shy: 1 } })
+      expect(motion.retract).toBeGreaterThanOrEqual(0)
+      expect(motion.retract).toBeLessThanOrEqual(0.9)
+    }
+  })
+})
+
+describe('the twelve looks', () => {
+  it('covers every snail in the app', () => {
+    for (const snail of SNAILS) {
+      expect(lookFor(snail.id).id).toBe(snail.id)
+    }
+    expect(LOOKS).toHaveLength(12)
+  })
+
+  it('gives every snail its own shell', () => {
+    expect(new Set(LOOKS.map((look) => look.shell)).size).toBe(12)
+    expect(new Set(LOOKS.map((look) => look.id)).size).toBe(12)
+  })
+
+  it('varies size, gait and accessories, not just colour', () => {
+    const scales = LOOKS.map((look) => look.scale)
+    expect(Math.max(...scales) - Math.min(...scales)).toBeGreaterThan(0.5)
+    expect(new Set(LOOKS.map((look) => look.accessory)).size).toBeGreaterThanOrEqual(5)
+    expect(new Set(LOOKS.map((look) => look.cadence)).size).toBeGreaterThanOrEqual(10)
+  })
+
+  it('never moves two snails in step', () => {
+    expect(new Set(LOOKS.map((look) => look.phase)).size).toBe(12)
+  })
+})
