@@ -1,4 +1,4 @@
-// The site source ships as a frozen tarball (src.tar). Run this after the
+// The deployment source ships as a frozen tarball (src.tar). Run this after the
 // payload is unpacked so the deployed <head> matches the current source.
 import { readFileSync, writeFileSync } from 'node:fs'
 
