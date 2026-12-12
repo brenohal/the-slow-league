@@ -104,9 +104,11 @@ export function Live() {
     return () => query.removeEventListener?.('change', onChange)
   }, [])
 
+  // A stage that crawls or fails drops to the flat lanes for this visit only.
+  // It is not saved: the next visit tries the stage again, and only a choice the
+  // visitor makes with the toggle is remembered.
   const fallbackToFlat = () => {
     setView('flat')
-    writeStageView('flat')
   }
 
   const toggleView = () => {
