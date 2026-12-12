@@ -3,6 +3,8 @@ import {
   FPS_FLOOR,
   FPS_SAMPLE_MS,
   FPS_WARMUP_MS,
+  FOLLOW_MAX_SPAN,
+  FOLLOW_MIN_SPAN,
   fpsGate,
   gateVerdict,
   followWindow,
@@ -10,6 +12,8 @@ import {
   isTapMove,
   motionFor,
   pickTap,
+  standingGap,
+  towerPlacement,
   type Personality,
 } from './logic'
 import { LOOKS, lookFor } from './params'
@@ -148,11 +152,27 @@ describe('the phone camera follows the pack', () => {
     const right = window.center + window.span / 2
     expect(left).toBeLessThan(44.9)
     expect(right).toBeGreaterThan(46.6)
-    expect(window.span).toBeGreaterThanOrEqual(26)
+    expect(window.span).toBeGreaterThanOrEqual(FOLLOW_MIN_SPAN)
   })
 
-  it('keeps the leader in frame when the field is spread out', () => {
+  it('stays close, so a shell reads on a phone', () => {
+    expect(FOLLOW_MIN_SPAN).toBeLessThanOrEqual(18)
+    expect(FOLLOW_MAX_SPAN).toBeLessThanOrEqual(44)
+    const window = followWindow([40, 41, 42, 43])
+    expect(window.span).toBeLessThanOrEqual(FOLLOW_MIN_SPAN)
+  })
+
+  it('keeps the leader in frame, and near the right edge', () => {
     const xs = [0, 12, 25.2, 40, 61, 78.4, 99.9]
+    const window = followWindow(xs)
+    const right = window.center + window.span / 2
+    expect(Math.max(...xs)).toBeLessThanOrEqual(right)
+    expect(right - Math.max(...xs)).toBeLessThanOrEqual(8)
+    expect(window.span).toBeLessThanOrEqual(FOLLOW_MAX_SPAN)
+  })
+
+  it('holds the whole field when the field is inside the window', () => {
+    const xs = [70, 72.5, 74, 76.5, 78]
     const window = followWindow(xs)
     const left = window.center - window.span / 2
     const right = window.center + window.span / 2
@@ -160,7 +180,6 @@ describe('the phone camera follows the pack', () => {
       expect(x).toBeGreaterThanOrEqual(left)
       expect(x).toBeLessThanOrEqual(right)
     }
-    expect(window.span).toBeLessThanOrEqual(112)
   })
 
   it('never runs far past the ends of the wall', () => {
@@ -171,7 +190,26 @@ describe('the phone camera follows the pack', () => {
   })
 
   it('has a sensible answer for an empty field', () => {
-    expect(followWindow([])).toEqual({ center: 50, span: 26 })
+    expect(followWindow([])).toEqual({ center: 50, span: FOLLOW_MIN_SPAN })
+  })
+})
+
+describe('the standings strip', () => {
+  it('sits under the track on a phone', () => {
+    expect(towerPlacement(320)).toBe('under')
+    expect(towerPlacement(390)).toBe('under')
+    expect(towerPlacement(719)).toBe('under')
+  })
+
+  it('lies over the wall band on a desk screen', () => {
+    expect(towerPlacement(720)).toBe('overlay')
+    expect(towerPlacement(1440)).toBe('overlay')
+  })
+
+  it('gives a chip a gap short enough for one line', () => {
+    expect(standingGap(1, 0.4, 0.42)).toBe('leads')
+    expect(standingGap(4, 0.3, 0.42)).toBe('−12.0')
+    expect(standingGap(7, 1, 1.02)).toBe('leaf')
   })
 })
 
