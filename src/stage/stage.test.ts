@@ -5,7 +5,12 @@ import {
   FPS_WARMUP_MS,
   FOLLOW_MAX_SPAN,
   FOLLOW_MIN_SPAN,
+  GAIT_MAX_DT_S,
+  THINKING_HOLD_S,
   fpsGate,
+  gaitStepSeconds,
+  restGait,
+  stepGait,
   gateVerdict,
   followWindow,
   initialView,
@@ -244,6 +249,99 @@ describe('personality', () => {
       expect(motion.retract).toBeGreaterThanOrEqual(0)
       expect(motion.retract).toBeLessThanOrEqual(0.9)
     }
+  })
+})
+
+describe('the gait', () => {
+  const FRAME = 1 / 60
+
+  it('keeps the phase going forward when the cadence changes with the rank', () => {
+    let gait = restGait()
+    const mid = motionFor({ rank: 6, speed: 0.5, personality: steady })
+    const back = motionFor({ rank: 12, speed: 0.5, personality: steady })
+    let lastStep = 0
+    for (let i = 0; i < 30; i++) {
+      const next = stepGait(gait, mid, mid.cadence, FRAME)
+      lastStep = next.phase - gait.phase
+      gait = next
+    }
+    const changed = stepGait(gait, back, back.cadence, FRAME)
+    const step = changed.phase - gait.phase
+    // It carries on at the rate it was walking, instead of re-scaling the whole
+    // elapsed time. The old pose moved by tens of radians in that frame.
+    expect(step).toBeGreaterThan(0)
+    expect(step).toBeGreaterThan(lastStep * 0.5)
+    expect(step).toBeLessThan(lastStep * 1.5)
+  })
+
+  it('never steps the pose when the rank and the cadence change', () => {
+    // A heat of 60 fps frames, with the rank crossing eighth place and a speed
+    // sample hovering across the thinking threshold, as a 60 ms sample does.
+    const ranks = [1, 1, 1, 12, 12, 8, 9, 9, 1, 12]
+    const speeds = [0.9, 0.061, 0.059, 0.058, 0.062, 1.2, 0.3, 0.04, 0.07, 0.05]
+    let gait = restGait()
+    let worstHead = 0
+    let worstBody = 0
+    for (let i = 0; i < 90 * 60; i++) {
+      const motion = motionFor({
+        rank: ranks[Math.floor(i / 37) % ranks.length],
+        speed: speeds[Math.floor(i / 13) % speeds.length],
+        personality: steady,
+      })
+      const prev = gait
+      gait = stepGait(prev, motion, motion.cadence, FRAME)
+      worstHead = Math.max(worstHead, Math.abs(gait.head - prev.head))
+      worstBody = Math.max(
+        worstBody,
+        Math.abs(gait.lift - prev.lift),
+        Math.abs(gait.retract - prev.retract),
+      )
+    }
+    // Under 6 degrees in a frame. The old pose snapped 0.48 rad (27.5 degrees)
+    // when a snail crossed eighth place.
+    expect(worstHead).toBeLessThan(0.1)
+    expect(worstBody).toBeLessThan(0.1)
+  })
+
+  it('holds thinking for half a second, then believes it', () => {
+    let gait = restGait()
+    const moving = motionFor({ rank: 8, speed: 0.5, personality: steady })
+    for (let i = 0; i < 60; i++) gait = stepGait(gait, moving, moving.cadence, FRAME)
+    expect(gait.thinking).toBe(false)
+
+    const stopped = motionFor({ rank: 8, speed: 0, personality: steady })
+    // One short sample below the threshold is not a decision.
+    gait = stepGait(gait, stopped, stopped.cadence, 0.06)
+    expect(gait.thinking).toBe(false)
+
+    let frames = 0
+    while (!gait.thinking && frames < 120) {
+      gait = stepGait(gait, stopped, stopped.cadence, FRAME)
+      frames++
+    }
+    expect(gait.thinking).toBe(true)
+    // It disagreed for 0.06 s of short sample plus these frames before it flipped.
+    expect(0.06 + frames * FRAME).toBeGreaterThanOrEqual(THINKING_HOLD_S)
+  })
+
+  it('does not flicker when a speed sample hovers on the threshold', () => {
+    let gait = restGait()
+    for (let i = 0; i < 240; i++) {
+      const speed = i % 2 ? 0.061 : 0.059
+      const motion = motionFor({ rank: 8, speed, personality: steady })
+      gait = stepGait(gait, motion, motion.cadence, 0.06)
+    }
+    expect(gait.thinking).toBe(false)
+  })
+
+  it('caps the frame time, so a hidden tab does not jump', () => {
+    expect(gaitStepSeconds(0, 1000)).toBe(0)
+    expect(gaitStepSeconds(1000, 400)).toBe(0)
+    expect(gaitStepSeconds(1000, 1000 + 5000)).toBe(GAIT_MAX_DT_S)
+
+    const motion = motionFor({ rank: 6, speed: 0.9, personality: steady })
+    const gait = stepGait(restGait(), motion, motion.cadence, 5)
+    expect(gait.phase).toBeLessThanOrEqual(motion.cadence * GAIT_MAX_DT_S * Math.PI * 2 + 1e-9)
   })
 })
 
