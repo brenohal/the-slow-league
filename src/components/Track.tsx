@@ -1,10 +1,16 @@
-import { useEffect, useMemo, useRef, useState } from 'react' import {
+import { useEffect, useMemo, useRef, useState } from 'react'
+import {
   RACE_MS,
   coveredCm,
   formatCm,
   progressAt,
   type Heat,
-} from '../engine/race' import { subscribeTick, tickAt, type Tick } from '../engine/clock' import { Lettuce, SnailMark } from './SnailMark' import { snailVariant } from '../data/snails' import { gapText, snapshotFor } from '../lib/liveStore' import type { Snapshot } from '../lib/liveStore'
+} from '../engine/race'
+import { subscribeTick, tickAt, type Tick } from '../engine/clock'
+import { Lettuce, SnailMark } from './SnailMark'
+import { snailVariant } from '../data/snails'
+import { gapText, snapshotFor } from '../lib/liveStore'
+import type { Snapshot } from '../lib/liveStore'
 
 interface Props {
   heat: Heat
