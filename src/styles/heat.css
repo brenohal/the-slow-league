@@ -1,0 +1,168 @@
+/* ==========================================================================
+   A heat's own page: the result, the replay and the address.
+   The band geometry is the live page's; this only adds the head, the
+   transport under the stage, and the link that makes a heat an address.
+   ========================================================================== */
+
+.heatpage {
+  padding-bottom: var(--s7);
+}
+
+.heatpage__head {
+  padding-block: var(--s2) var(--s3);
+}
+
+.heatpage__kicker {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 6px;
+  font-size: 9px;
+}
+
+.heatpage__title {
+  margin: var(--s1) 0 0;
+  font-size: clamp(30px, 8.6vw, 58px);
+  line-height: 0.98;
+  letter-spacing: -0.032em;
+  font-variation-settings: 'SOFT' 0, 'WONK' 0, 'opsz' 144;
+}
+
+.heatpage__standfirst {
+  margin: var(--s2) 0 0;
+  font-size: 12.5px;
+  line-height: 1.45;
+  color: var(--muted);
+  max-width: 56ch;
+}
+
+/* The state of the heat, stated once and plainly. */
+.heatpage__state {
+  margin: var(--s3) 0 0;
+  padding-top: var(--s2);
+  border-top: var(--hair);
+  font-size: 10px;
+  line-height: 1.5;
+  color: var(--muted);
+  max-width: 62ch;
+}
+
+.heatpage__links {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-top: var(--s3);
+}
+
+.heatpage .trackband {
+  margin-bottom: var(--s4);
+}
+
+/* A finished heat cannot be backed, so its chips read and do not invite. */
+.heatpage .tower__btn {
+  cursor: default;
+}
+
+/* ---------- the transport ---------- */
+
+.replaybar {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: var(--s2) var(--s3);
+  padding: var(--s2);
+  border-top: var(--strong);
+  background: var(--paper);
+}
+
+.replaybar__btn {
+  flex: 0 0 auto;
+  min-height: 30px;
+}
+
+.replaybar__scrub {
+  flex: 1 1 auto;
+  min-width: 0;
+  height: 22px;
+  margin: 0;
+  accent-color: var(--vermilion);
+  cursor: pointer;
+}
+
+.replaybar__time {
+  flex: 0 0 auto;
+  min-width: 46px;
+  text-align: right;
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: -0.01em;
+}
+
+/* ---------- a heat number that is an address ---------- */
+
+.heatlink {
+  color: inherit;
+  text-decoration: none;
+  border-bottom: 1px solid var(--hairline);
+}
+
+.heatlink:hover {
+  border-bottom-color: var(--vermilion);
+}
+
+.results__link {
+  color: var(--ink);
+  text-decoration: none;
+  border-bottom: 1px solid var(--vermilion);
+}
+
+.heatpage__status {
+  margin: var(--s1) 0 0;
+  font-size: 10px;
+  line-height: 1.5;
+  letter-spacing: 0.02em;
+  color: var(--vermilion-ink);
+}
+
+.heatpage__status code {
+  font-family: var(--sans);
+  font-size: 10px;
+  overflow-wrap: anywhere;
+}
+
+.heatpage__foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s3);
+  margin-top: var(--s5);
+  padding-top: var(--s3);
+  border-top: var(--strong);
+}
+
+.heatpage__foot p {
+  margin: 0;
+  font-size: 11px;
+  color: var(--muted);
+}
+
+@media (min-width: 720px) {
+  .replaybar {
+    padding: var(--s2) var(--s3);
+  }
+
+  .replaybar__scrub {
+    height: 26px;
+  }
+
+  .replaybar__time {
+    font-size: 14px;
+    min-width: 56px;
+  }
+
+  .heatpage__standfirst {
+    font-size: 13px;
+  }
+}
