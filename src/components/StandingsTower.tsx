@@ -1,6 +1,6 @@
 import { useEffect, useRef } from 'react'
 import { coveredCm, formatCm, type Heat } from '../engine/race'
-import { tickAt } from '../engine/clock'
+import { tickAt, type Tick } from '../engine/clock'
 import { gapText, snapshotFor, subscribeSnapshot } from '../lib/liveStore'
 import { getSnail } from '../data/snails'
 import { standingGap } from '../stage/logic'
@@ -20,10 +20,16 @@ export function StandingsTower({
   heat,
   backedId,
   onBack,
+  clock,
+  interactive = true,
 }: {
   heat: Heat
   backedId: string | null
   onBack: (id: string) => void
+  /** A clock the page drives, for a finished heat. */
+  clock?: () => Tick
+  /** A finished heat cannot be backed. The chips read, they do not invite. */
+  interactive?: boolean
 }) {
   const listRef = useRef<HTMLOListElement>(null)
 
@@ -32,14 +38,14 @@ export function StandingsTower({
     if (!list) return
     type Chip = {
       row: HTMLLIElement
-      button: HTMLButtonElement
+      button: HTMLElement
       rank: HTMLElement
       cm: HTMLElement
       gap: HTMLElement
     }
     const chips = new Map<string, Chip>()
     list.querySelectorAll<HTMLLIElement>('[data-row]').forEach((row) => {
-      const button = row.querySelector('button')
+      const button = row.querySelector<HTMLElement>('[data-chip]')
       const rank = row.querySelector<HTMLElement>('[data-rank]')
       const cm = row.querySelector<HTMLElement>('[data-cm]')
       const gap = row.querySelector<HTMLElement>('[data-gap]')
@@ -56,6 +62,7 @@ export function StandingsTower({
         node.cm.textContent = formatCm(coveredCm(entry.progress))
         node.gap.textContent = standingGap(entry.rank, entry.progress, snap.leader.progress)
         node.row.classList.toggle('is-leader', entry.rank === 1)
+        if (!interactive) continue
         const name = getSnail(entry.id)?.name ?? 'A snail'
         node.button.setAttribute(
           'aria-label',
@@ -64,15 +71,25 @@ export function StandingsTower({
       }
     }
 
+    if (clock) {
+      let raf = 0
+      const loop = () => {
+        raf = requestAnimationFrame(loop)
+        write(snapshotFor(heat, clock()))
+      }
+      loop()
+      return () => cancelAnimationFrame(raf)
+    }
+
     write(snapshotFor(heat, tickAt(Date.now())))
     return subscribeSnapshot(heat, write)
-  }, [heat])
+  }, [heat, clock, interactive])
 
   return (
     <div className="tower" aria-label="The standings">
       <p className="tower__head">
         <span>Standings</span>
-        <span className="tower__tap">Tap to back</span>
+        {interactive ? <span className="tower__tap">Tap to back</span> : null}
         <span className="tower__head-unit">Gap · cm</span>
       </p>
       <ol className="tower__list" ref={listRef}>
@@ -85,23 +102,39 @@ export function StandingsTower({
               data-row={run.snail.id}
               key={run.snail.id}
             >
-              <button
-                type="button"
-                className="tower__btn"
-                aria-pressed={backedId === run.snail.id}
-                onClick={() => onBack(run.snail.id)}
-              >
-                <span className="tower__rank num" data-rank>
-                  ·
+              {interactive ? (
+                <button
+                  type="button"
+                  className="tower__btn"
+                  data-chip
+                  aria-pressed={backedId === run.snail.id}
+                  onClick={() => onBack(run.snail.id)}
+                >
+                  <span className="tower__rank num" data-rank>
+                    ·
+                  </span>
+                  <span className="tower__name">{surname}</span>
+                  <span className="tower__cm num" data-cm>
+                    0.0
+                  </span>
+                  <span className="tower__gap num" data-gap>
+                    —
+                  </span>
+                </button>
+              ) : (
+                <span className="tower__btn" data-chip>
+                  <span className="tower__rank num" data-rank>
+                    ·
+                  </span>
+                  <span className="tower__name">{surname}</span>
+                  <span className="tower__cm num" data-cm>
+                    0.0
+                  </span>
+                  <span className="tower__gap num" data-gap>
+                    —
+                  </span>
                 </span>
-                <span className="tower__name">{surname}</span>
-                <span className="tower__cm num" data-cm>
-                  0.0
-                </span>
-                <span className="tower__gap num" data-gap>
-                  —
-                </span>
-              </button>
+              )}
             </li>
           )
         })}
