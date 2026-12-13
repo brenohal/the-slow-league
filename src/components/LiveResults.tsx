@@ -67,10 +67,10 @@ export function LiveResults({
             <th scope="col" className="ta-r">
               Covered
             </th>
-            <th scope="col" className="ta-r">
+            <th scope="col" className="ta-r col-desk">
               Gap
             </th>
-            <th scope="col" className="ta-r">
+            <th scope="col" className="ta-r col-desk">
               Halfway
             </th>
           </tr>
@@ -88,8 +88,8 @@ export function LiveResults({
               <td className="num ta-r">
                 {row.reached ? 'at the leaf' : `${formatCm(row.cm)} cm`}
               </td>
-              <td className="num ta-r">{row.gap}</td>
-              <td className="num ta-r">{row.split ? formatMark(row.split) : '—'}</td>
+              <td className="num ta-r col-desk">{row.gap}</td>
+              <td className="num ta-r col-desk">{row.split ? formatMark(row.split) : '—'}</td>
             </tr>
           ))}
         </tbody>
