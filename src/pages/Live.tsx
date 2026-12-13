@@ -169,14 +169,9 @@ export function Live() {
     })
   }, [heat])
 
-  // A visitor who arrives after the winning snail has already crossed still gets
-  // the photo finish, once.
-  useEffect(() => {
-    if (clock.phase !== 'result' || !heat.finishers.length) return
-    if (hasSeenHeat(heat.bucket)) return
-    markHeatSeen(heat.bucket)
-    setMoment({ id: heat.winnerId, time: heat.winningTime })
-  }, [clock.phase, heat])
+  // The photo finish opens only on a finish the visitor watched: the track
+  // calls handleFirstFinish at the flag. A reload during a result must not
+  // throw the card over the page.
 
   const handleBack = (id: string) => {
     const snail = getSnail(id)
