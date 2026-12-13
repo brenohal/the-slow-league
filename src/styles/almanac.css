@@ -640,6 +640,165 @@
   border-bottom-color: var(--ink);
 }
 
+/* ---------- the picker: one column, names whole ---------- */
+
+/* The adopt band shares .stable with the day's band, whose two columns are for
+   the run and the card. Its own parts take the full measure, so the twelve
+   entries are never squeezed into the 300 px column. */
+.stable > .stable__head,
+.stable > .stable__lede,
+.stable > .field12,
+.stable > .stable__actions {
+  grid-column: 1 / -1;
+}
+
+/* A name is never broken. The cells are wide enough for the longest surname at
+   every width, so no word needs to split. */
+.field12__name {
+  font-size: 11px;
+  white-space: nowrap;
+  overflow-wrap: normal;
+  word-break: normal;
+  hyphens: none;
+}
+
+.field12__house {
+  font-size: 9px;
+  line-height: 1.3;
+  letter-spacing: 0.05em;
+  overflow-wrap: normal;
+  word-break: normal;
+  hyphens: none;
+  max-width: 100%;
+}
+
+@media (max-width: 479px) {
+  .field12__btn {
+    padding: var(--s2) 6px var(--s3);
+  }
+  .field12__name {
+    font-size: 10.5px;
+  }
+  .field12__house {
+    font-size: 8.5px;
+  }
+}
+
+/* ---------- the finishing order on a phone ---------- */
+
+/* Position, snail and distance covered. The gap and the halfway split are desk
+   details; five columns pushed the headings off the edge. */
+@media (max-width: 719px) {
+  .data-table .col-desk {
+    display: none;
+  }
+  .results .data-table th,
+  .results .data-table td {
+    padding-right: var(--s1);
+  }
+}
+
+/* ---------- the form book: one snail ---------- */
+
+.snailhead {
+  padding-block: var(--s5) var(--s4);
+}
+
+.snailhead .kicker {
+  display: block;
+  padding-bottom: var(--s2);
+  border-bottom: var(--strong);
+}
+
+.snailhead__name {
+  margin: var(--s3) 0 0;
+  font-size: clamp(34px, 9vw, 76px);
+  line-height: 0.94;
+  letter-spacing: -0.034em;
+  text-wrap: balance;
+}
+
+.snailhead__house {
+  margin: var(--s2) 0 0;
+  font-size: 10px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.snailhead .lede {
+  margin-top: var(--s3);
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--body-text);
+  max-width: 56ch;
+}
+
+.snailhead__live {
+  font-size: 10.5px;
+  line-height: 1.5;
+  color: var(--muted);
+}
+
+@media (min-width: 720px) {
+  .snailhead {
+    padding-block: var(--s6) var(--s5);
+  }
+  .snailhead .lede {
+    font-size: 14px;
+  }
+}
+
+/* ---------- one heat ---------- */
+
+.heatpage__head {
+  padding-block: var(--s5) var(--s4);
+}
+
+.heatpage__kicker {
+  display: block;
+  padding-bottom: var(--s2);
+  border-bottom: var(--strong);
+}
+
+/* The heat header's separators had no room, so the date ran into the gate. */
+.heatpage__kicker .dot-sep,
+.snailhead .kicker .dot-sep {
+  margin-inline: var(--s2);
+}
+
+.heatpage__title {
+  margin: var(--s3) 0 0;
+  font-size: clamp(34px, 9vw, 76px);
+  line-height: 0.94;
+  letter-spacing: -0.034em;
+  text-wrap: balance;
+}
+
+.heatpage__standfirst {
+  margin: var(--s3) 0 0;
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--body-text);
+  max-width: 56ch;
+}
+
+.heatpage__state {
+  margin: var(--s2) 0 0;
+  font-size: 10.5px;
+  line-height: 1.5;
+  color: var(--muted);
+}
+
+@media (min-width: 720px) {
+  .heatpage__head {
+    padding-block: var(--s6) var(--s5);
+  }
+  .heatpage__standfirst {
+    font-size: 14px;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .stable__n {
     animation: none;
