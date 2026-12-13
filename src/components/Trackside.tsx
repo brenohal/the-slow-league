@@ -12,13 +12,15 @@ interface Props {
   onSelect: (id: string) => void
   onBack: (id: string) => void
   backedId: string | null
+  /** A clock the page drives, for a finished heat. */
+  clock?: () => Tick
 }
 
 /**
  * Trackside. One runner, large, with the marks ticking past underneath and the
  * rest of the field in a strip. Arrow keys or a swipe move between runners.
  */
-export function Trackside({ heat, selectedId, over, onSelect, onBack, backedId }: Props) {
+export function Trackside({ heat, selectedId, over, onSelect, onBack, backedId, clock }: Props) {
   const rootRef = useRef<HTMLDivElement>(null)
   const snailRef = useRef<HTMLSpanElement>(null)
   const trailRef = useRef<HTMLSpanElement>(null)
@@ -40,7 +42,7 @@ export function Trackside({ heat, selectedId, over, onSelect, onBack, backedId }
   }, [run])
 
   const step = (direction: number) => {
-    const snap = snapshotFor(heat, tickAt(Date.now()))
+    const snap = snapshotFor(heat, clock ? clock() : tickAt(Date.now()))
     const index = snap.order.findIndex((row) => row.id === run.snail.id)
     if (index < 0) return
     const next = (index + direction + snap.order.length) % snap.order.length
@@ -126,9 +128,19 @@ export function Trackside({ heat, selectedId, over, onSelect, onBack, backedId }
       }
     }
 
+    if (clock) {
+      let raf = 0
+      const loop = () => {
+        raf = requestAnimationFrame(loop)
+        write(clock())
+      }
+      loop()
+      return () => cancelAnimationFrame(raf)
+    }
+
     write(tickAt(Date.now()))
     return subscribeTick(write)
-  }, [heat, run, splitTimes])
+  }, [heat, run, splitTimes, clock])
 
   const others = heat.runs.filter((r) => r.snail.id !== run.snail.id)
 
