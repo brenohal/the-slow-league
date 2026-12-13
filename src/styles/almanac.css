@@ -485,12 +485,17 @@
   max-width: 34ch;
 }
 
+/* The leading figure takes the full measure on a phone: it is the number the
+   page is about. */
+.recordcard--lead {
+  grid-column: span 2;
+}
+
 @media (min-width: 720px) {
   .records__grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
   .recordcard--lead {
-    grid-column: span 2;
     padding: var(--s4) var(--s4) var(--s5);
   }
 }
@@ -579,6 +584,24 @@
   .data-table td {
     padding-block: var(--s3);
     font-size: 13px;
+  }
+}
+
+/* A phone keeps four columns: heat, gate, winner, time. The leaf count is a
+   desk-screen detail, and a fifth column pushed the time off the edge. */
+@media (max-width: 719px) {
+  .data-table .col-leaf {
+    display: none;
+  }
+  .data-table th,
+  .data-table td {
+    padding-right: var(--s1);
+  }
+  .data-table td {
+    font-size: 11.5px;
+  }
+  .data-table .house {
+    font-size: 8px;
   }
 }
 
