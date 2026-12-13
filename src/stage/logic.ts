@@ -229,3 +229,89 @@ export function motionFor(input: {
 
   return { cadence, lift, head, retract, thinking }
 }
+
+/**
+ * The gait: one accumulating phase per snail, and a pose that eases toward what
+ * the race is asking for.
+ *
+ * The step used to be `secs * cadence`, so each change of cadence — a change of
+ * rank, a speed sample crossing the thinking threshold — re-scaled the whole
+ * elapsed time and the pose jumped. The phase now accumulates from frame time,
+ * so a change of cadence only changes when the next footfall comes.
+ */
+
+/** Seconds: a pose covers about 95% of the distance to a new target in this long. */
+export const GAIT_TAU_S = 0.1
+/** The longest step the gait takes in one frame, so a hidden tab resumes calm. */
+export const GAIT_MAX_DT_S = 0.1
+/** Seconds a change of `thinking` must hold before the snail believes it. */
+export const THINKING_HOLD_S = 0.5
+
+export interface Gait {
+  /** Radians of footfall. Accumulated, never re-scaled. */
+  phase: number
+  /** Footfalls a second, eased so a change of rank does not stutter. */
+  cadence: number
+  head: number
+  lift: number
+  retract: number
+  thinking: boolean
+  /** Seconds the raw thinking flag has disagreed with this one. */
+  held: number
+}
+
+export type GaitTarget = Pick<Motion, 'head' | 'lift' | 'retract' | 'thinking'>
+
+/** Every rig starts here, and a new heat sends it back here. */
+export function restGait(): Gait {
+  return { phase: 0, cadence: 0, head: 0, lift: 0, retract: 0, thinking: false, held: 0 }
+}
+
+/** Frame time for the gait, from two tick clocks in milliseconds. */
+export function gaitStepSeconds(lastNow: number, now: number): number {
+  if (!(lastNow > 0) || !(now > lastNow)) return 0
+  return Math.min(GAIT_MAX_DT_S, (now - lastNow) / 1000)
+}
+
+/** An exponential approach: fast at first, then settled. Frame-rate free. */
+function easeToward(from: number, to: number, dt: number): number {
+  if (dt <= 0) return from
+  const k = 1 - Math.exp(-dt / GAIT_TAU_S)
+  return from + (to - from) * k
+}
+
+/**
+ * One frame of the gait. Pure: give it the pose, the target the race asks for,
+ * the cadence and the frame time, and it returns the next pose.
+ *
+ * The phase advances by `cadence * dt * 2π` from where it already is, so no
+ * change of cadence or of rank can move the pose in one frame. `thinking` is
+ * held for THINKING_HOLD_S, so a speed sample that hovers on the threshold does
+ * not flicker the pose.
+ */
+export function stepGait(pose: Gait, target: GaitTarget, cadence: number, dt: number): Gait {
+  const step = Math.min(GAIT_MAX_DT_S, Math.max(0, dt))
+
+  let thinking = pose.thinking
+  let held = pose.held
+  if (target.thinking === thinking) {
+    held = 0
+  } else {
+    held += step
+    if (held >= THINKING_HOLD_S) {
+      thinking = target.thinking
+      held = 0
+    }
+  }
+
+  const nextCadence = easeToward(pose.cadence, cadence, step)
+  return {
+    phase: pose.phase + nextCadence * step * Math.PI * 2,
+    cadence: nextCadence,
+    head: easeToward(pose.head, target.head, step),
+    lift: easeToward(pose.lift, target.lift, step),
+    retract: easeToward(pose.retract, target.retract, step),
+    thinking,
+    held,
+  }
+}
