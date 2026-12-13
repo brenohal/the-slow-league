@@ -13,7 +13,16 @@ import { tickAt, type Tick } from '../engine/clock'
 import { snapshotFor } from '../lib/liveStore'
 import type { Camera } from '../lib/prefs'
 import { lookFor, type SnailLook } from './params'
-import { FPS_SAMPLE_MS, followWindow, motionFor, pickTap } from './logic'
+import {
+  FPS_SAMPLE_MS,
+  followWindow,
+  gaitStepSeconds,
+  motionFor,
+  pickTap,
+  restGait,
+  stepGait,
+  type Gait,
+} from './logic'
 
 const LANE_PITCH = 3
 const LANE_SPAN = LANE_PITCH * 11
@@ -66,6 +75,8 @@ interface Rig {
   shadow: THREE.Mesh
   trail: THREE.Mesh
   ring: THREE.Mesh
+  /** The gait lives on the rig: a phase that accumulates, and a pose that eases. */
+  gait: Gait
   z: number
 }
 
@@ -335,6 +346,7 @@ function makeRig(look: SnailLook, lane: number, shared: Shared): Rig {
     shadow,
     trail,
     ring,
+    gait: restGait(),
     z: (lane - 1) * LANE_PITCH - LANE_SPAN / 2,
   }
 }
@@ -545,6 +557,10 @@ export function mountStage(host: HTMLElement, options: StageOptions): StageHandl
   )
   let destroyed = false
   let raf = 0
+  /** The tick time of the last drawn frame, for the gait's dt. */
+  let lastTickNow = 0
+  /** The heat the rigs are walking for. A new one starts a new gait. */
+  let heatBucket = options.heat.bucket
 
   const projected: { id: string; x: number; y: number }[] = []
   const vector = new THREE.Vector3()
@@ -565,6 +581,18 @@ export function mountStage(host: HTMLElement, options: StageOptions): StageHandl
     const secs = snap.secs
     const selected = options.getSelectedId()
 
+    // A new heat starts every snail from rest. The page usually rebuilds the
+    // stage for a new heat; this covers a heat that rolls over underneath one.
+    if (tick.bucket !== heatBucket) {
+      heatBucket = tick.bucket
+      for (const rig of rigs.values()) rig.gait = restGait()
+    }
+
+    // The gait advances by frame time, not by the race clock, and a long gap —
+    // a hidden tab, a stall — is capped so the field does not sprint on resume.
+    const dt = gaitStepSeconds(lastTickNow, tick.now)
+    lastTickNow = tick.now
+
     let leaderId = snap.order[0]?.id ?? ''
     let leaderX = 50
     let leaderLane = 0
@@ -584,12 +612,18 @@ export function mountStage(host: HTMLElement, options: StageOptions): StageHandl
         personality: rig.look,
       })
 
-      const step = secs * motion.cadence * Math.PI * 2 + rig.look.phase
+      // The phase accumulates on the rig, so the cadence may change under it
+      // without moving the pose. It stops when the snail has nowhere to go: a
+      // snail at the leaf does not walk on the spot.
+      const travelling = tick.phase === 'live' && progress < 1
+      rig.gait = stepGait(rig.gait, motion, travelling ? motion.cadence : 0, dt)
+      const gait = rig.gait
+      const step = gait.phase + rig.look.phase
       const x = progress * COURSE_CM
       const sway = Math.sin(step * 0.52) * rig.look.wobble * 0.14
 
-      rig.group.position.set(x, motion.lift + Math.sin(step) * rig.look.bob * 0.03, rig.z + sway)
-      rig.group.rotation.z = motion.head
+      rig.group.position.set(x, gait.lift + Math.sin(step) * rig.look.bob * 0.03, rig.z + sway)
+      rig.group.rotation.z = gait.head
       rig.group.rotation.x = Math.sin(step * 0.52 + 0.6) * rig.look.wobble * 0.06
 
       // Breathing, and the foot ripple that moves the whole body.
@@ -606,10 +640,10 @@ export function mountStage(host: HTMLElement, options: StageOptions): StageHandl
       for (let i = 0; i < rig.stalks.length; i++) {
         const stalk = rig.stalks[i]
         const side = i === 0 ? -1 : 1
-        stalk.rotation.z = -0.34 + motion.head * 0.8 + Math.sin(secs * 0.9 + rig.look.phase + i) * 0.09
+        stalk.rotation.z = -0.34 + gait.head * 0.8 + Math.sin(secs * 0.9 + rig.look.phase + i) * 0.09
         stalk.rotation.x =
           side * (0.26 + Math.sin(secs * 0.5 + i * 1.3 + rig.look.phase) * 0.1 * rig.look.wobble)
-        stalk.scale.y = 1 - motion.retract * 0.62
+        stalk.scale.y = 1 - gait.retract * 0.62
       }
 
       rig.shadow.position.set(x, 0.012, rig.z + sway * 0.5)
