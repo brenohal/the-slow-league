@@ -3,6 +3,7 @@ import { Link } from '../router'
 import { useHeatClock } from '../hooks'
 import { CYCLE_MS, formatTime, heatNumber } from '../engine/race'
 import { recentResults, recordBook } from '../engine/archive'
+import { heatPath } from '../lib/heatLink'
 
 function timeOfDay(ms: number): string {
   return new Date(ms).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' })
@@ -32,6 +33,11 @@ export function Archive() {
         <p className="lede">
           Drawn from the clock, so the page is the same on every device. Nothing is
           stored, and all of it has already happened.
+        </p>
+        <p>
+          <Link className="textlink" to="/today">
+            The day&rsquo;s report
+          </Link>
         </p>
       </section>
 
@@ -117,7 +123,15 @@ export function Archive() {
           <tbody>
             {rows.map((row) => (
               <tr key={row.bucket}>
-                <td className="num heatno">{row.number}</td>
+                <td className="num heatno">
+                  <Link
+                    className="heatlink"
+                    to={heatPath({ number: row.number, startsAt: row.startsAt })}
+                    aria-label={`Heat ${row.number}, its own page`}
+                  >
+                    {row.number}
+                  </Link>
+                </td>
                 <td className="num gated">
                   {timeOfDay(row.startsAt)}
                   <span className="daylabel">{dayOf(row.startsAt)}</span>
