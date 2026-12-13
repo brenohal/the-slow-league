@@ -172,6 +172,7 @@ export function LiveRail({
       </div>
 
       <nav className="notebook__links" aria-label="Elsewhere">
+        <Link to="/today">The day&rsquo;s report</Link>
         <Link to="/archive">The record book</Link>
         <Link to="/about">The rules</Link>
       </nav>
