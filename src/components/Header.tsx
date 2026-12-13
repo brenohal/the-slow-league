@@ -2,11 +2,14 @@ import { useEffect, useState } from 'react'
 import { Link, usePath } from '../router'
 import { LiveValue } from '../hooks'
 import { formatLive, RACE_MS } from '../engine/race'
+import { getSnail } from '../data/snails'
+import { useStable } from '../lib/stable'
 import { SnailMark } from './SnailMark'
 import { setSound, soundOn, subscribeSound } from '../lib/sound'
 
 const NAV = [
   { to: '/', label: 'Live' },
+  { to: '/today', label: 'Today' },
   { to: '/archive', label: 'Archive' },
   { to: '/about', label: 'About' },
 ]
@@ -32,6 +35,25 @@ function SoundToggle() {
       </svg>
       <span className="sound__label">{on ? 'Sound' : 'Mute'}</span>
     </button>
+  )
+}
+
+/** The visitor's own snail, on every page. Local, and said as little as possible. */
+function Mine() {
+  const stable = useStable()
+  const snail = stable.snailId ? getSnail(stable.snailId) : null
+  if (!snail) return null
+  const space = snail.name.lastIndexOf(' ')
+  const short = space > 0 ? snail.name.slice(space + 1) : snail.name
+  return (
+    <Link
+      to={`/snail/${snail.id}`}
+      className="mine"
+      aria-label={`Your snail, ${snail.name} of ${snail.house}`}
+    >
+      <SnailMark id={snail.id} size={17} shell={snail.shell} />
+      <span className="mine__name">{short}</span>
+    </Link>
   )
 }
 
@@ -63,6 +85,8 @@ export function Header() {
             )
           })}
         </nav>
+
+        <Mine />
 
         <Link to="/" className="chip" aria-label="Live race clock">
           <span className="live-dot" aria-hidden="true" />
