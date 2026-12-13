@@ -1,16 +1,10 @@
-import { useEffect, useMemo, useRef, useState } from 'react'
-import {
+import { useEffect, useMemo, useRef, useState } from 'react' import {
   RACE_MS,
   coveredCm,
   formatCm,
   progressAt,
   type Heat,
-} from '../engine/race'
-import { subscribeTick, tickAt } from '../engine/clock'
-import { Lettuce, SnailMark } from './SnailMark'
-import { snailVariant } from '../data/snails'
-import { gapText, snapshotFor } from '../lib/liveStore'
-import type { Snapshot } from '../lib/liveStore'
+} from '../engine/race' import { subscribeTick, tickAt, type Tick } from '../engine/clock' import { Lettuce, SnailMark } from './SnailMark' import { snailVariant } from '../data/snails' import { gapText, snapshotFor } from '../lib/liveStore' import type { Snapshot } from '../lib/liveStore'
 
 interface Props {
   heat: Heat
@@ -19,6 +13,11 @@ interface Props {
   onBack: (id: string) => void
   /** The first snail to reach the leaf during this visit. */
   onFirstFinish: (id: string, time: number) => void
+  /**
+   * A clock the page drives, for a finished heat. Without it the lanes follow
+   * the live page clock, exactly as before.
+   */
+  clock?: () => Tick
 }
 
 interface Nodes {
@@ -39,13 +38,15 @@ function orderIds(heat: Heat, snap: Snapshot): string[] {
  * one requestAnimationFrame loop. React renders the lanes once per heat and
  * reorders them only when the order actually changes.
  */
-export function Track({ heat, backedId, over, onBack, onFirstFinish }: Props) {
+export function Track({ heat, backedId, over, onBack, onFirstFinish, clock }: Props) {
   const rootRef = useRef<HTMLDivElement>(null)
   const finishRef = useRef(onFirstFinish)
   finishRef.current = onFirstFinish
 
   const runById = useMemo(() => new Map(heat.runs.map((run) => [run.snail.id, run])), [heat])
-  const [ids, setIds] = useState<string[]>(() => orderIds(heat, snapshotFor(heat, tickAt(Date.now()))))
+  const [ids, setIds] = useState<string[]>(() =>
+    orderIds(heat, snapshotFor(heat, clock ? clock() : tickAt(Date.now()))),
+  )
   const idsRef = useRef(ids)
   idsRef.current = ids
 
@@ -69,19 +70,9 @@ export function Track({ heat, backedId, over, onBack, onFirstFinish }: Props) {
     }
     collect()
 
-    const done = new Set<string>()
-    const atStart = Math.min(Date.now() - heat.startsAt, RACE_MS) / 1000
-    for (const run of heat.runs) {
-      if (atStart >= run.finishTime) {
-        done.add(run.snail.id)
-        nodes.get(run.snail.id)?.lane.classList.add('is-finished')
-      }
-    }
-    let firstReported = heat.runs.some((run) => atStart >= run.finishTime)
-
     const maxDelta = 0.02 // a brisk second, in fractions of the course
 
-    return subscribeTick((tick) => {
+    const paint = (tick: Tick) => {
       const snap = snapshotFor(heat, tick)
       const order = snap.order
 
@@ -109,17 +100,41 @@ export function Track({ heat, backedId, over, onBack, onFirstFinish }: Props) {
         node.lane.classList.toggle('is-done', p >= 1)
         node.lane.classList.toggle('is-leaf', p >= 1)
       }
+      return snap
+    }
+
+    // A finished heat: the page drives the clock, and nothing is reported as a
+    // first finish, because the finish already happened.
+    if (clock) {
+      let raf = 0
+      const loop = () => {
+        raf = requestAnimationFrame(loop)
+        paint(clock())
+      }
+      loop()
+      return () => cancelAnimationFrame(raf)
+    }
+
+    const atStart = Math.min(Date.now() - heat.startsAt, RACE_MS) / 1000
+    for (const run of heat.runs) {
+      if (atStart >= run.finishTime) {
+        nodes.get(run.snail.id)?.lane.classList.add('is-finished')
+      }
+    }
+    let firstReported = heat.runs.some((run) => atStart >= run.finishTime)
+
+    return subscribeTick((tick) => {
+      const snap = paint(tick)
 
       if (tick.phase === 'live' && !firstReported) {
         const winner = heat.runs.reduce((a, b) => (b.finishTime < a.finishTime ? b : a))
         if (snap.secs >= winner.finishTime && winner.finishTime <= RACE_MS / 1000) {
           firstReported = true
-          done.add(winner.snail.id)
           finishRef.current(winner.snail.id, winner.finishTime)
         }
       }
     })
-  }, [heat, runById])
+  }, [heat, runById, clock])
 
   return (
     <div className={`track${over ? ' is-over' : ''}`} ref={rootRef}>
