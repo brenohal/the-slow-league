@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import type { Heat } from '../engine/race'
+import type { Tick } from '../engine/clock'
 import type { Camera } from '../lib/prefs'
 import type { View } from '../stage/logic'
 import { fpsGate, towerPlacement } from '../stage/logic'
@@ -19,6 +20,10 @@ interface Props {
   onSelect: (id: string) => void
   onFirstFinish: (id: string, time: number) => void
   onFallback: (reason: 'slow' | 'fatal') => void
+  /** A clock the page drives, for a finished heat. */
+  clock?: () => Tick
+  /** A finished heat reads; it does not invite a tap. */
+  interactive?: boolean
 }
 
 /**
@@ -28,7 +33,7 @@ interface Props {
  * page never breaks.
  */
 export function RaceStage(props: Props) {
-  const { heat, backedId, over, camera, selectedId, view } = props
+  const { heat, backedId, over, camera, selectedId, view, clock, interactive = true } = props
   const hostRef = useRef<HTMLDivElement>(null)
   const handleRef = useRef<StageHandle | null>(null)
   const [ready, setReady] = useState(false)
@@ -68,6 +73,7 @@ export function RaceStage(props: Props) {
         handle = mountStage(host, {
           heat,
           camera,
+          clock,
           getSelectedId: () => selectedRef.current,
           onBack: (id) => onBackRef.current(id),
           onFirstFinish: (id, time) => finishRef.current(id, time),
@@ -122,7 +128,7 @@ export function RaceStage(props: Props) {
     // The camera is applied through the handle, so changing it does not rebuild
     // the scene. A new heat does.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [view, heat])
+      }, [view, heat, clock])
 
   useEffect(() => {
     handleRef.current?.setCamera(camera)
@@ -134,6 +140,7 @@ export function RaceStage(props: Props) {
         heat={heat}
         backedId={backedId}
         over={over}
+        clock={clock}
         onBack={props.onBack}
         onFirstFinish={props.onFirstFinish}
       />
@@ -142,6 +149,7 @@ export function RaceStage(props: Props) {
         heat={heat}
         selectedId={selectedId || heat.runs[0].snail.id}
         over={over}
+        clock={clock}
         onSelect={props.onSelect}
         onBack={props.onBack}
         backedId={backedId}
@@ -154,13 +162,19 @@ export function RaceStage(props: Props) {
     <div className="stagewrap" data-placement={placement}>
       <div className="stage3d" ref={hostRef} data-ready={ready}>
         {ready ? (
-          <p className="stage3d__hint">Tap a snail to back it</p>
+          interactive ? <p className="stage3d__hint">Tap a snail to back it</p> : null
         ) : (
           // The race is painted at once, in flat lanes, while the stage loads.
           flat
         )}
       </div>
-      <StandingsTower heat={heat} backedId={backedId} onBack={props.onBack} />
+      <StandingsTower
+        heat={heat}
+        backedId={backedId}
+        onBack={props.onBack}
+        clock={clock}
+        interactive={interactive}
+      />
     </div>
   )
 }

@@ -3,17 +3,29 @@ import { Link } from '../router'
 import { RACE_MS, coveredCm, formatCm, gapCm, formatTime, type Heat } from '../engine/race'
 import { snapshotFor } from '../lib/liveStore'
 import { tickAt } from '../engine/clock'
+import { heatPath } from '../lib/heatLink'
 import { formatMark } from './Feed'
 
-/** The finishing order and the share card. Only rendered once the flag falls. */
+/**
+ * The finishing order. Only rendered once the flag falls — on the live page
+ * after the race, and on a heat's own page for its whole life.
+ */
 export function LiveResults({
   heat,
   onShare,
   shareState,
+  shareLabel = 'Share the card',
+  shareDoneLabel = 'Card saved or shared',
+  note = 'Drawn from the clock, not from a database. The same heat, on every device, without a server.',
+  heatLink = true,
 }: {
   heat: Heat
   onShare: () => void
   shareState: 'idle' | 'working' | 'done'
+  shareLabel?: string
+  shareDoneLabel?: string
+  note?: string
+  heatLink?: boolean
 }) {
   const results = useMemo(() => {
     const snap = snapshotFor(heat, tickAt(heat.startsAt + RACE_MS))
@@ -85,8 +97,12 @@ export function LiveResults({
 
       <div className="results__actions">
         <p className="results__note">
-          Drawn from the clock, not from a database. The same heat, on every device,
-          without a server.
+          {note}{' '}
+          {heatLink ? (
+            <Link className="results__link" to={heatPath(heat)}>
+              Heat {heat.number}, on its own page.
+            </Link>
+          ) : null}
         </p>
         <button
           type="button"
@@ -97,8 +113,8 @@ export function LiveResults({
           {shareState === 'working'
             ? 'Drawing the card…'
             : shareState === 'done'
-              ? 'Card saved or shared'
-              : 'Share the card'}
+              ? shareDoneLabel
+              : shareLabel}
         </button>
       </div>
     </section>
