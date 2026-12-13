@@ -73,7 +73,6 @@ export function RaceStage(props: Props) {
         handle = mountStage(host, {
           heat,
           camera,
-          clock,
           getSelectedId: () => selectedRef.current,
           onBack: (id) => onBackRef.current(id),
           onFirstFinish: (id, time) => finishRef.current(id, time),
