@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef } from 'react'
+import { createPortal } from 'react-dom'
 import { RACE_MS, formatTime, standingsAt, type Heat } from '../engine/race'
 import { getSnail } from '../data/snails'
 import { SnailMark } from './SnailMark'
@@ -51,7 +52,9 @@ export function PhotoFinish({
 
   if (!moment || !snail) return null
 
-  return (
+  // Rendered at the end of the body, so no transformed ancestor can turn the
+  // fixed overlay back into a block in the flow.
+  return createPortal(
     <div className="finish" role="dialog" aria-modal="true" aria-labelledby="finish-title">
       <button type="button" className="finish__scrim" onClick={onClose} aria-label="Close photo finish" tabIndex={-1} />
       <div className="finish__card">
@@ -107,6 +110,7 @@ export function PhotoFinish({
           </button>
         </footer>
       </div>
-    </div>
+    </div>,
+    document.body,
   )
 }
