@@ -5,6 +5,7 @@ import { Live } from './pages/Live'
 import { Archive } from './pages/Archive'
 import { SnailPage } from './pages/SnailPage'
 import { HeatPage } from './pages/HeatPage'
+import { Today } from './pages/Today'
 import { About } from './pages/About'
 import { Link } from './router'
 
@@ -36,6 +37,7 @@ function Footer() {
         </div>
         <nav className="footer__nav" aria-label="Footer">
           <Link to="/">Live</Link>
+          <Link to="/today">Today</Link>
           <Link to="/archive">Archive</Link>
           <Link to="/about">About</Link>
         </nav>
@@ -57,6 +59,7 @@ export function App() {
 
   let page
   if (path === '/') page = <Live />
+  else if (path === '/today') page = <Today />
   else if (path === '/archive') page = <Archive />
   else if (path === '/about') page = <About />
   else if (path.startsWith('/snail/')) page = <SnailPage id={path.slice('/snail/'.length)} />
