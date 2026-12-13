@@ -4,6 +4,7 @@ import { Header } from './components/Header'
 import { Live } from './pages/Live'
 import { Archive } from './pages/Archive'
 import { SnailPage } from './pages/SnailPage'
+import { HeatPage } from './pages/HeatPage'
 import { About } from './pages/About'
 import { Link } from './router'
 
@@ -59,6 +60,7 @@ export function App() {
   else if (path === '/archive') page = <Archive />
   else if (path === '/about') page = <About />
   else if (path.startsWith('/snail/')) page = <SnailPage id={path.slice('/snail/'.length)} />
+  else if (path.startsWith('/heat/')) page = <HeatPage raw={path.slice('/heat/'.length)} />
   else page = <NotFound />
 
   return (

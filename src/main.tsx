@@ -9,6 +9,7 @@ import './styles/trackside.css'
 import './styles/stage.css'
 import './styles/pages.css'
 import './styles/overlays.css'
+import './styles/heat.css'
 import { App } from './App'
 
 createRoot(document.getElementById('root')!).render(
