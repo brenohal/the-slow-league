@@ -2,7 +2,8 @@ import { useMemo } from 'react'
 import { Link } from '../router'
 import { useHeatClock } from '../hooks'
 import { getSnail, SNAILS } from '../data/snails'
-import { drawPace, formatTime, standingsAt } from '../engine/race'
+import { drawPace, formatTime, heatNumber, standingsAt } from '../engine/race'
+import { heatPath } from '../lib/heatLink'
 import { heatFor } from '../engine/clock'
 import { recentFormFor } from '../engine/archive'
 import { SnailMark } from '../components/SnailMark'
@@ -180,7 +181,15 @@ export function SnailPage({ id }: { id: string }) {
             <tbody>
               {form.map((row) => (
                 <tr key={row.bucket}>
-                  <td className="num heatno">{row.bucket % 720 + 1}</td>
+                  <td className="num heatno">
+                    <Link
+                      className="heatlink"
+                      to={heatPath({ number: heatNumber(row.bucket), startsAt: row.startsAt })}
+                      aria-label={`Heat ${heatNumber(row.bucket)}, its own page`}
+                    >
+                      {heatNumber(row.bucket)}
+                    </Link>
+                  </td>
                   <td>
                     <span className="num">{timeOfDay(row.startsAt)}</span>
                     <span className="house">{dayOf(row.startsAt)}</span>
