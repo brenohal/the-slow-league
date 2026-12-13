@@ -108,7 +108,9 @@ export function Today() {
 
               <article className="recordcard">
                 <span className="kicker">Closest finish of the day</span>
-                <p className="recordcard__value num">{seconds(closest?.margin ?? null)}</p>
+                <p className="recordcard__value num">
+                  {closest ? formatTime(closest.margin!) : '—'}
+                </p>
                 <p className="recordcard__name">
                   {closest ? (
                     <Link to={`/snail/${closest.winnerId}`}>{closest.winnerName}</Link>
@@ -126,7 +128,7 @@ export function Today() {
                       >
                         {closest.number}
                       </Link>
-                      , {timeOfDay(closest.startsAt)}. First to second, in seconds.
+                      , {timeOfDay(closest.startsAt)}. First to second at the flag.
                     </>
                   ) : (
                     'No heat today put two snails at the leaf. Rarity is the point.'
