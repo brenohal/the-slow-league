@@ -49,6 +49,7 @@
   .footer__note,
   .camera,
   .viewtoggle,
+  .tower,
   .trackband__controls,
   .replaybar,
   .results__actions,
@@ -307,8 +308,21 @@
 
   .pagehead,
   .cord,
-  .recordbook,
-  .heatsheet {
+  .recordbook {
     break-inside: avoid;
+  }
+
+  /* The ledger is the sheet. A whole table held back for one page leaves half
+     of page one blank and pushes the note onto a third. */
+  .heatsheet,
+  .results {
+    break-inside: auto;
+  }
+
+  .data-table tr.dayrule td {
+    border-top: 1pt solid #000;
+    border-bottom: 0;
+    padding-top: 3mm;
+    font-size: 7pt;
   }
 }
