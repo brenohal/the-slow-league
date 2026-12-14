@@ -1,19 +1,21 @@
 /* ==========================================================================
-   The 3D stage: one canvas, a strip of standings, and the flat-lane fallback.
-   The paper and the ink do the work; the canvas has no frame of its own.
+   The living wall: the 3D stage, the flat-lane fallback and the standings.
+
+   The canvas is the only picture on the site. It sits on stock, not on a
+   panel: no gradient, no vignette, no frame. The standings are a printed strip
+   of chips above it on a desk screen and beneath it on a phone, in race order.
    ========================================================================== */
 
 .stagewrap {
   position: relative;
-  background: var(--surface);
+  background: var(--paper);
 }
 
 .stage3d {
   position: relative;
-  height: 336px;
+  height: 348px;
   overflow: hidden;
-  background:
-    radial-gradient(130% 100% at 50% 0%, #f7f2e8 0%, #ece4d4 58%, #e2d9c7 100%);
+  background: var(--paper-2);
   isolation: isolate;
 }
 
@@ -26,15 +28,6 @@
   touch-action: manipulation;
 }
 
-/* Printed vignette: the corners fall away like a photograph on paper. */
-.stage3d::after {
-  content: '';
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-  background: radial-gradient(120% 100% at 50% 45%, transparent 55%, rgba(23, 20, 15, 0.09) 100%);
-}
-
 /* While the stage loads, the flat lanes are clipped into the same box, so the
    page does not jump when the canvas takes over. */
 .stage3d[data-ready='false'] .track,
@@ -45,75 +38,76 @@
 
 .stage3d__hint {
   position: absolute;
-  left: 8px;
-  top: 7px;
+  left: 0;
+  top: 0;
   margin: 0;
-  padding: 2px 5px;
+  padding: 4px 7px;
   font-size: 8px;
   font-weight: 600;
   letter-spacing: 0.13em;
   text-transform: uppercase;
   color: var(--muted);
-  background: rgba(242, 237, 227, 0.82);
+  background: var(--paper);
+  border-right: var(--hair);
+  border-bottom: var(--hair);
   pointer-events: none;
 }
 
-/* ---------- the standings strip ---------- */
+/* ---------- the standings ---------- */
 
 .tower {
   background: var(--paper);
-  border-top: 1px solid var(--ink);
+  border-top: var(--strong);
 }
 
 .tower__head {
   display: flex;
   align-items: baseline;
   justify-content: space-between;
-  gap: 6px;
+  gap: var(--s2);
   margin: 0;
-  padding: 3px 8px;
-  font-size: 7.5px;
+  padding: 4px 10px;
+  font-size: 8px;
   font-weight: 600;
   letter-spacing: 0.14em;
   text-transform: uppercase;
   color: var(--muted);
-  border-bottom: 1px solid var(--hairline);
+  border-bottom: var(--hair);
 }
 
-.tower__head-unit {
-  letter-spacing: 0.06em;
-}
-
-/* The tap hint, in the strip header on a phone only. */
 .tower__tap {
-  display: none;
-  letter-spacing: 0.1em;
+  color: var(--vermilion-ink);
 }
 
 .tower__list {
   list-style: none;
   margin: 0;
   padding: 0;
-  display: flex;
-  flex-direction: column;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
 }
 
 .tower__row {
-  border-top: 1px solid var(--hairline);
   min-width: 0;
+  border-left: var(--hair);
+  border-bottom: var(--hair);
 }
 
-.tower__row:first-child {
-  border-top: 0;
+.tower__row:nth-child(3n + 1) {
+  border-left: 0;
+}
+
+.tower__row:nth-last-child(-n + 3) {
+  border-bottom: 0;
 }
 
 .tower__btn {
   display: grid;
-  grid-template-columns: 11px minmax(0, 1fr) 30px 38px;
+  grid-template-columns: 13px minmax(0, 1fr) auto;
   align-items: baseline;
-  gap: 4px;
+  gap: 0 4px;
   width: 100%;
-  padding: 2.5px 0;
+  padding: 5px 6px 6px;
   border: 0;
   background: none;
   color: var(--ink);
@@ -127,9 +121,10 @@
 
 .tower__rank {
   font-family: var(--serif);
-  font-size: 9.5px;
+  font-size: 11px;
   font-weight: 600;
   color: var(--muted);
+  font-variant-numeric: tabular-nums;
 }
 
 .tower__name {
@@ -137,11 +132,13 @@
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
+  font-size: 9px;
   letter-spacing: 0.01em;
 }
 
 .tower__cm {
-  text-align: right;
+  display: none;
+  grid-column: 2 / 3;
   color: var(--muted);
   font-size: 8.5px;
 }
@@ -149,12 +146,13 @@
 .tower__gap {
   text-align: right;
   font-size: 9px;
+  color: var(--muted);
   white-space: nowrap;
   overflow: hidden;
 }
 
 .tower__row.is-leader {
-  background: rgba(176, 58, 34, 0.07);
+  background: var(--vermilion-wash);
 }
 
 .tower__row.is-leader .tower__rank,
@@ -164,21 +162,26 @@
 }
 
 .tower__row.is-backed {
-  background: var(--surface);
+  background: var(--ink);
 }
 
-.tower__row.is-backed .tower__name {
-  color: var(--vermilion-ink);
-  font-weight: 700;
+.tower__row.is-backed .tower__btn {
+  color: var(--paper);
+}
+
+.tower__row.is-backed .tower__rank,
+.tower__row.is-backed .tower__gap {
+  color: var(--on-ink-dim);
 }
 
 .tower__btn:hover {
-  background: rgba(23, 20, 15, 0.05);
+  background: rgba(25, 21, 16, 0.05);
 }
 
 .tower__btn:focus-visible {
-  outline: 2px solid var(--ink);
+  outline: 2px solid var(--vermilion);
   outline-offset: -2px;
+  box-shadow: none;
 }
 
 @media (hover: none) {
@@ -187,165 +190,115 @@
   }
 }
 
-/* ---------- a phone: the strip is under the track, one row of chips ---------- */
-
-@media (max-width: 719px) {
-  .stage3d {
-    height: 352px;
-  }
-  .tower {
-    display: flex;
-    align-items: stretch;
-    gap: 0;
-  }
-  .tower__head {
-    flex: 0 0 auto;
-    flex-direction: column;
-    justify-content: center;
-    gap: 0;
-    padding: 0 7px;
-    border-bottom: 0;
-    border-right: 1px solid var(--hairline);
-    font-size: 7px;
-    letter-spacing: 0.12em;
-    line-height: 1.25;
-  }
-  .tower__head-unit {
-    display: none;
-  }
-  .tower__tap {
-    display: block;
-    color: var(--muted);
-  }
-  .tower__list {
-    flex: 1 1 auto;
-    flex-direction: row;
-    align-items: stretch;
-    overflow-x: auto;
-    scrollbar-width: none;
-    overscroll-behavior-x: contain;
-  }
-  .tower__list::-webkit-scrollbar {
-    display: none;
-  }
-  .tower__row {
-    flex: 0 0 auto;
-    border-top: 0;
-    border-left: 1px solid var(--hairline);
-  }
-  .tower__row:first-child {
-    border-left: 0;
-  }
-  .tower__btn {
-    grid-template-columns: auto;
-    justify-items: center;
-    gap: 0;
-    width: auto;
-    min-width: 56px;
-    padding: 4px 6px 5px;
-    font-size: 8.5px;
-    line-height: 1.15;
-  }
-  .tower__rank {
-    font-size: 10px;
-    line-height: 1;
-  }
-  .tower__name {
-    max-width: 52px;
-    font-size: 8px;
-    letter-spacing: 0;
-  }
-  .tower__cm {
-    display: none;
-  }
-  .tower__gap {
-    font-size: 8px;
-    color: var(--muted);
-  }
-  .tower__row.is-leader .tower__gap {
-    color: var(--vermilion-ink);
-  }
-  /* On a phone the hint lives in the strip header, not over the track. */
-  .stage3d__hint {
-    display: none;
-  }
-}
-
-/* ---------- a desk screen: the strip sits above the stage ---------- */
+/* ---------- a desk screen: two ruled rows, above the wall ---------- */
 
 @media (min-width: 720px) {
   .stage3d {
-    height: 424px;
+    height: 456px;
   }
-  /* The strip sits above the stage, not on it: the scale numbers live on the
-     wall band and must stay readable. */
+
   .stagewrap[data-placement='overlay'] {
     display: flex;
     flex-direction: column-reverse;
   }
+
   .stagewrap[data-placement='overlay'] .tower {
     position: static;
-    padding: 6px 0 7px;
+    padding: 0;
     background: var(--paper);
     border-top: 0;
-    border-bottom: 1px solid var(--ink);
-    backdrop-filter: none;
+    border-bottom: var(--strong);
   }
+
   .tower {
     z-index: 2;
   }
+
   .tower__head {
     display: none;
   }
+
   .tower__list {
-    display: grid;
-    grid-template-columns: repeat(6, minmax(0, 1fr));
-    column-gap: 12px;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
   }
+
   .tower__row {
-    border-top: 0;
-    border-left: 1px solid var(--hairline);
-    padding-left: 7px;
-  }
-  .tower__row:nth-child(6n + 1) {
-    border-left: 0;
+    border-left: var(--hair);
+    border-bottom: 0;
     padding-left: 0;
   }
-  .tower__btn {
-    font-size: 9px;
-    padding: 2px 0;
-    grid-template-columns: 12px minmax(0, 1fr) 30px 38px;
+
+  .tower__row:nth-child(3n + 1) {
+    border-left: var(--hair);
   }
+
+  .tower__row:nth-child(4n + 1) {
+    border-left: 0;
+  }
+
+  .tower__row:nth-child(-n + 4) {
+    border-bottom: var(--hair);
+  }
+
+  .tower__row:nth-child(n + 5):nth-child(-n + 8) {
+    border-bottom: var(--hair);
+  }
+
+  .tower__row:nth-last-child(-n + 4) {
+    border-bottom: 0;
+  }
+
+  .tower__btn {
+    font-size: 10.5px;
+    padding: 6px 9px 7px;
+    grid-template-columns: 16px minmax(0, 1fr) 36px 44px;
+  }
+
+  .tower__name {
+    font-size: 10px;
+  }
+
   .tower__cm {
-    font-size: 8.5px;
+    display: block;
+    grid-column: auto;
+    font-size: 9px;
+  }
+
+  .tower__gap {
+    font-size: 10px;
   }
 }
 
 @media (min-width: 1080px) {
   .stage3d {
-    height: 452px;
+    height: 484px;
   }
 }
 
-/* ---------- the 3D / flat switch, dressed like the camera tabs ---------- */
+/* ---------- the flat-lanes switch, dressed like the camera tabs ---------- */
 
 .viewtoggle {
   appearance: none;
   display: inline-flex;
   align-items: center;
   min-height: 30px;
-  padding: 0 8px;
+  padding: 0 9px;
   border: var(--strong);
   background: var(--paper);
   font-family: var(--sans);
   font-size: 8.5px;
   font-weight: 600;
   line-height: 1.2;
-  letter-spacing: 0.13em;
+  letter-spacing: 0.12em;
   text-transform: uppercase;
   color: var(--muted);
   white-space: nowrap;
   cursor: pointer;
+  transition: color 160ms var(--ease), background 160ms var(--ease);
+}
+
+.viewtoggle:hover {
+  color: var(--ink);
 }
 
 .viewtoggle.is-on {
@@ -355,31 +308,25 @@
 
 .viewtoggle:disabled {
   opacity: 0.5;
-  cursor: default;
-}
-
-.trackband__controls {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  flex: 0 0 auto;
+  cursor: not-allowed;
 }
 
 @media (min-width: 720px) {
   .viewtoggle {
     min-height: 32px;
-    padding: 0 10px;
+    padding: 0 11px;
     font-size: 9px;
   }
+
   .trackband__controls {
-    gap: 8px;
+    gap: var(--s2);
   }
 }
 
-/* ---------- no motion: the stage is never mounted, but be safe ---------- */
+/* ---------- no motion: the stage is never mounted ---------- */
 
 @media (prefers-reduced-motion: reduce) {
   .stage3d {
-    background: var(--surface);
+    background: var(--paper-2);
   }
 }

@@ -1,62 +1,108 @@
 /* ==========================================================================
-   A heat's own page: the result, the replay and the address.
-   The band geometry is the live page's; this only adds the head, the
-   transport under the stage, and the link that makes a heat an address.
+   A heat's own page: the result sheet, the replay and the address.
+
+   The winning time is the figure the page is about, so it is set at display
+   size directly under the headline, with one caption. The replay follows. The
+   page prints to one sheet.
    ========================================================================== */
 
 .heatpage {
-  padding-bottom: var(--s7);
+  padding-bottom: var(--s8);
 }
 
 .heatpage__head {
-  padding-block: var(--s2) var(--s3);
+  padding-bottom: var(--s5);
 }
 
-.heatpage__kicker {
+.heatpage__meta {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 0 6px;
-  font-size: 9px;
+  gap: 0;
+  margin: var(--s3) 0 0;
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.11em;
+  line-height: 1.5;
+  text-transform: uppercase;
+  color: var(--muted);
 }
 
-.heatpage__title {
-  margin: var(--s1) 0 0;
-  font-size: clamp(30px, 8.6vw, 58px);
-  line-height: 0.98;
-  letter-spacing: -0.032em;
-  font-variation-settings: 'SOFT' 0, 'WONK' 0, 'opsz' 144;
+.heatpage__win {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--s2) var(--s4);
+  margin: var(--s4) 0 0;
+  padding-top: var(--s3);
+  border-top: var(--strong);
+}
+
+.heatpage__time {
+  font-family: var(--serif);
+  font-size: clamp(54px, 12vw, 96px);
+  font-weight: 600;
+  line-height: 0.84;
+  letter-spacing: -0.045em;
+  color: var(--vermilion);
+  font-variant-numeric: tabular-nums lining-nums;
+  animation: inked 620ms var(--ease) both;
+}
+
+.heatpage__win-note {
+  font-size: 12px;
+  line-height: 1.45;
+  color: var(--muted);
+  max-width: 20ch;
 }
 
 .heatpage__standfirst {
-  margin: var(--s2) 0 0;
-  font-size: 12.5px;
-  line-height: 1.45;
-  color: var(--muted);
-  max-width: 56ch;
+  margin: var(--s4) 0 0;
+  font-size: 16px;
+  line-height: 1.55;
+  color: var(--body-text);
+  max-width: var(--measure);
 }
 
-/* The state of the heat, stated once and plainly. */
 .heatpage__state {
   margin: var(--s3) 0 0;
-  padding-top: var(--s2);
-  border-top: var(--hair);
-  font-size: 10px;
-  line-height: 1.5;
+  font-size: 11.5px;
+  line-height: 1.55;
   color: var(--muted);
-  max-width: 62ch;
+  max-width: 64ch;
 }
 
 .heatpage__links {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 8px;
+  gap: var(--s3) var(--s5);
+  margin-top: var(--s4);
+}
+
+.pagehead__side .heatpage__links {
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--s3);
   margin-top: var(--s3);
 }
 
+.heatpage__status {
+  margin: var(--s3) 0 0;
+  font-size: 11.5px;
+  line-height: 1.5;
+  color: var(--vermilion-ink);
+}
+
+.heatpage__status code {
+  font-family: var(--sans);
+  font-size: 11.5px;
+  overflow-wrap: anywhere;
+}
+
 .heatpage .trackband {
-  margin-bottom: var(--s4);
+  margin-top: var(--s2);
+  margin-bottom: var(--s5);
 }
 
 /* A finished heat cannot be backed, so its chips read and do not invite. */
@@ -71,20 +117,21 @@
   display: flex;
   align-items: center;
   gap: var(--s2) var(--s3);
-  padding: var(--s2);
+  padding: var(--s3);
   border-top: var(--strong);
   background: var(--paper);
 }
 
 .replaybar__btn {
   flex: 0 0 auto;
-  min-height: 30px;
+  min-height: 34px;
+  padding-inline: 20px;
 }
 
 .replaybar__scrub {
   flex: 1 1 auto;
   min-width: 0;
-  height: 22px;
+  height: 24px;
   margin: 0;
   accent-color: var(--vermilion);
   cursor: pointer;
@@ -92,11 +139,12 @@
 
 .replaybar__time {
   flex: 0 0 auto;
-  min-width: 46px;
+  min-width: 52px;
   text-align: right;
-  font-size: 12px;
+  font-size: 13px;
   font-weight: 500;
   letter-spacing: -0.01em;
+  font-variant-numeric: tabular-nums;
 }
 
 /* ---------- a heat number that is an address ---------- */
@@ -111,58 +159,41 @@
   border-bottom-color: var(--vermilion);
 }
 
-.results__link {
-  color: var(--ink);
-  text-decoration: none;
-  border-bottom: 1px solid var(--vermilion);
-}
-
-.heatpage__status {
-  margin: var(--s1) 0 0;
-  font-size: 10px;
-  line-height: 1.5;
-  letter-spacing: 0.02em;
-  color: var(--vermilion-ink);
-}
-
-.heatpage__status code {
-  font-family: var(--sans);
-  font-size: 10px;
-  overflow-wrap: anywhere;
-}
-
 .heatpage__foot {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
   gap: var(--s3);
-  margin-top: var(--s5);
-  padding-top: var(--s3);
+  margin-top: var(--s6);
+  padding-top: var(--s4);
   border-top: var(--strong);
 }
 
 .heatpage__foot p {
   margin: 0;
-  font-size: 11px;
+  font-size: 12px;
+  line-height: 1.55;
   color: var(--muted);
+  max-width: 64ch;
 }
 
 @media (min-width: 720px) {
-  .replaybar {
-    padding: var(--s2) var(--s3);
+  .heatpage__standfirst {
+    font-size: 18px;
   }
 
   .replaybar__scrub {
-    height: 26px;
+    height: 28px;
   }
 
   .replaybar__time {
-    font-size: 14px;
-    min-width: 56px;
+    font-size: 15px;
+    min-width: 62px;
   }
 
-  .heatpage__standfirst {
-    font-size: 13px;
+  .heatpage__win-note {
+    font-size: 12.5px;
+    max-width: 24ch;
   }
 }

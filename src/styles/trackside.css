@@ -6,7 +6,7 @@
   --tw: clamp(130px, 42vw, 220px);
   position: relative;
   padding: var(--s1) var(--s2) var(--s2);
-  background: rgba(242, 237, 227, 0.42);
+  background: var(--paper);
 }
 
 .trackside__head {
@@ -71,12 +71,13 @@
 .trackside__trail {
   position: absolute;
   left: 0;
-  top: calc(62% - 4px);
-  height: 4px;
+  top: calc(62% - 3px);
+  height: 2px;
   width: 100%;
   transform: scaleX(0);
   transform-origin: 0 50%;
-  background: linear-gradient(90deg, rgba(176, 58, 34, 0.1), rgba(176, 58, 34, 0.7));
+  background: var(--vermilion);
+  opacity: 0.6;
 }
 
 .trackside__snail {
