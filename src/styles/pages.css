@@ -59,14 +59,27 @@
   font-size: 12px;
   line-height: 1.5;
   color: var(--muted);
-  max-width: 30ch;
+  max-width: 26em;
 }
 
 .pagehead__links {
   display: flex;
   flex-wrap: wrap;
-  gap: var(--s2) var(--s5);
-  margin-top: var(--s3);
+  align-items: center;
+  gap: 0 var(--s5);
+  margin-top: var(--s1);
+}
+
+/* A standalone link in a row of actions is a target, not a word in a
+   sentence: it takes the full 44 px. */
+.pagehead__links .textlink,
+.blank__actions .textlink,
+.heatpage__links .textlink,
+.heatpage__foot .textlink,
+.results__actions .textlink {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
 }
 
 @media (min-width: 720px) {
@@ -121,7 +134,7 @@
   font-weight: 500;
   line-height: 1.4;
   color: var(--ink);
-  max-width: 44ch;
+  max-width: 30em;
 }
 
 .cord__caption a {
@@ -206,7 +219,7 @@
   font-size: 11.5px;
   line-height: 1.5;
   color: var(--muted);
-  max-width: 44ch;
+  max-width: 30em;
 }
 
 @media (min-width: 720px) {
@@ -262,6 +275,100 @@
   }
 }
 
+/* ---------- the day sheet: twenty-four ruled hours ---------- */
+
+.daysheet {
+  padding-bottom: var(--s6);
+}
+
+.daygridwrap {
+  border-top: var(--strong);
+  padding-top: var(--s2);
+}
+
+.daygrid {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  border-left: var(--hair);
+}
+
+.daygrid__cell {
+  min-width: 0;
+  display: grid;
+  gap: 3px;
+  padding: 5px 3px 4px;
+  border-right: var(--hair);
+  border-bottom: var(--hair);
+}
+
+.daygrid__plot {
+  position: relative;
+  display: block;
+  height: 56px;
+  background: var(--paper-2);
+  border-bottom: var(--strong);
+}
+
+.daygrid__bar {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: var(--surface);
+  box-shadow: inset 0 1px 0 var(--ink);
+}
+
+.daygrid__mark {
+  position: absolute;
+  left: 50%;
+  width: 10px;
+  height: 5px;
+  margin-left: -5px;
+  background: var(--vermilion);
+}
+
+.daygrid__hour {
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  color: var(--muted);
+  text-align: center;
+}
+
+.daygrid__cell.is-now {
+  box-shadow: inset 0 3px 0 var(--vermilion);
+}
+
+.daygrid__cell.is-now .daygrid__hour {
+  color: var(--vermilion-ink);
+}
+
+.daygrid__cell.is-empty .daygrid__plot {
+  background: transparent;
+  border-bottom-color: var(--hairline);
+}
+
+.daygrid__caption {
+  margin: var(--s3) 0 0;
+  font-size: 11.5px;
+  line-height: 1.55;
+  color: var(--muted);
+  max-width: 34em;
+}
+
+@media (min-width: 900px) {
+  .daygrid {
+    grid-template-columns: repeat(24, minmax(0, 1fr));
+  }
+
+  .daygrid__plot {
+    height: 84px;
+  }
+}
+
 /* ---------- the archive / day ledger ---------- */
 
 .heatsheet {
@@ -282,8 +389,8 @@
 
 .heatsheet .day {
   display: block;
-  font-size: 9px;
-  letter-spacing: 0.06em;
+  font-size: 10px;
+  letter-spacing: 0.04em;
   text-transform: uppercase;
   color: var(--muted);
 }
@@ -293,11 +400,6 @@
 @media (min-width: 720px) {
   .heatsheet .data-table {
     table-layout: fixed;
-    max-width: 1120px;
-  }
-
-  .heatsheet .sectionhead {
-    max-width: 1120px;
   }
 
   /* The gate column carries the day; the heat cell keeps only its number. */
@@ -351,7 +453,7 @@
   font-size: 11.5px;
   line-height: 1.55;
   color: var(--muted);
-  max-width: 62ch;
+  max-width: 34em;
 }
 
 @media (max-width: 719px) {
@@ -359,8 +461,15 @@
     display: none;
   }
 
+  /* Fixed layout counts the hidden columns and gives each a share of the
+     width, which starved the winner to 45 px and wrapped a house over three
+     lines. Auto layout sizes what is on the sheet. */
   .heatsheet .data-table {
-    table-layout: fixed;
+    table-layout: auto;
+  }
+
+  .heatsheet .data-table .house {
+    overflow-wrap: anywhere;
   }
 
   .heatsheet .data-table th:nth-child(1) {
@@ -391,8 +500,8 @@
   }
 
   .heatsheet .data-table .house {
-    font-size: 8.5px;
-    letter-spacing: 0.02em;
+    font-size: 10px;
+    letter-spacing: 0.01em;
   }
 }
 
@@ -448,7 +557,7 @@
   margin: 0;
   font-size: 15px;
   line-height: 1.55;
-  max-width: 66ch;
+  max-width: 36em;
   color: var(--body-text);
 }
 
@@ -467,7 +576,7 @@
   font-size: 12px;
   line-height: 1.6;
   color: var(--muted);
-  max-width: 58ch;
+  max-width: 32em;
 }
 
 @media (min-width: 720px) {
@@ -554,8 +663,8 @@
 }
 
 .rostercard__house {
-  font-size: 9px;
-  letter-spacing: 0.03em;
+  font-size: 10px;
+  letter-spacing: 0.02em;
   text-transform: uppercase;
   color: var(--muted);
   white-space: normal;
@@ -581,7 +690,7 @@
   .rostercard__best {
     grid-column: 3;
     justify-self: start;
-    font-size: 9.5px;
+    font-size: 10px;
   }
 }
 
@@ -614,7 +723,7 @@
   gap: var(--s2);
   align-items: center;
   padding-top: var(--s4);
-  font-size: 9.5px;
+  font-size: 10px;
   font-weight: 600;
   letter-spacing: 0.12em;
   text-transform: uppercase;
@@ -622,10 +731,13 @@
 }
 
 .crumbs a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  min-width: 44px;
   color: var(--ink);
   text-decoration: none;
   border-bottom: 1px solid var(--hairline);
-  padding-bottom: 1px;
 }
 
 .crumbs a:hover {
@@ -666,7 +778,7 @@
   left: var(--s3);
   bottom: var(--s3);
   z-index: 1;
-  font-size: 8.5px;
+  font-size: 10px;
   font-weight: 600;
   letter-spacing: 0.14em;
   text-transform: uppercase;
@@ -699,7 +811,7 @@
   font-size: 17px;
   line-height: 1.55;
   color: var(--body-text);
-  max-width: 58ch;
+  max-width: 32em;
 }
 
 .facts {
@@ -760,7 +872,7 @@
   margin: var(--s5) 0 0;
   padding-top: var(--s3);
   border-top: var(--hair);
-  max-width: 60ch;
+  max-width: 33em;
 }
 
 .snailhead__live strong {
@@ -820,6 +932,12 @@
 /* The form book's five heats: heat, gate, position, distance. */
 .form-table {
   table-layout: fixed;
+}
+
+@media (max-width: 719px) {
+  .form-table {
+    table-layout: auto;
+  }
 }
 
 .form-table th:nth-child(1) {
@@ -941,7 +1059,7 @@
 .also__house {
   display: block;
   margin-top: 1px;
-  font-size: 9.5px;
+  font-size: 10px;
   letter-spacing: 0.05em;
   text-transform: uppercase;
   color: var(--muted);
@@ -1011,7 +1129,7 @@
 }
 
 .results .data-table th {
-  font-size: 9px;
+  font-size: 10px;
 }
 
 .results .data-table td {
@@ -1024,7 +1142,7 @@
   }
 
   .results .data-table {
-    table-layout: fixed;
+    table-layout: auto;
   }
 
   .results .data-table th:nth-child(1) {
@@ -1068,7 +1186,7 @@
 
 .results__note {
   margin: 0;
-  max-width: 58ch;
+  max-width: 32em;
   font-size: 11.5px;
   line-height: 1.55;
   color: var(--muted);
@@ -1087,8 +1205,8 @@
 .lanechip {
   display: inline-block;
   margin-left: 7px;
-  font-size: 8.5px;
-  letter-spacing: 0.1em;
+  font-size: 10px;
+  letter-spacing: 0.06em;
   color: var(--muted);
   font-variant-numeric: tabular-nums;
   vertical-align: 1px;
@@ -1147,10 +1265,23 @@
 
 .data-table .day {
   display: block;
-  font-size: 9px;
-  letter-spacing: 0.06em;
+  font-size: 10px;
+  letter-spacing: 0.04em;
   text-transform: uppercase;
   color: var(--muted);
+}
+
+/* A day divider inside a ledger: the reader is crossing midnight UTC. */
+.data-table tr.dayrule td {
+  padding: var(--s4) 0 var(--s2);
+  border-bottom: 0;
+  font-family: var(--sans);
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.13em;
+  text-transform: uppercase;
+  color: var(--ink);
+  border-top: var(--strong);
 }
 
 /* A phone shows the gate only: eighteen repeated day labels double the list
@@ -1180,7 +1311,7 @@
   font-size: 17px;
   line-height: 1.55;
   color: var(--body-text);
-  max-width: 68ch;
+  max-width: 33em;
 }
 
 .blank__actions {
