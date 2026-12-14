@@ -1,6 +1,7 @@
 import { useEffect } from 'react'
 import { usePath } from './router'
 import { Header } from './components/Header'
+import { EmptyLane } from './components/EmptyLane'
 import { Live } from './pages/Live'
 import { Archive } from './pages/Archive'
 import { SnailPage } from './pages/SnailPage'
@@ -11,18 +12,21 @@ import { Link } from './router'
 
 function NotFound() {
   return (
-    <section className="wrap page-head">
-      <p className="kicker">Error 404</p>
-      <h1 className="display page-title">This lane is empty.</h1>
-      <p className="lede">
+    <section className="wrap blank">
+      <EmptyLane />
+      <h1 className="display blank__title">This lane is empty.</h1>
+      <p className="blank__note">
         The page you asked for is not on the wall. It may have moved, or it may be
         considering the matter.
       </p>
-      <p>
-        <Link className="textlink" to="/">
+      <div className="blank__actions">
+        <Link className="btn" to="/">
           Return to the live heat
         </Link>
-      </p>
+        <Link className="textlink" to="/archive">
+          The record book
+        </Link>
+      </div>
     </section>
   )
 }
@@ -32,7 +36,7 @@ function Footer() {
     <footer className="footer">
       <div className="wrap footer__inner">
         <div className="footer__brand">
-          <span className="kicker">The Slow League</span>
+          <span className="footer__word">The Slow League</span>
           <p className="footer__est">Est. 1907 · Garden wall, England · Vol. XIX</p>
         </div>
         <nav className="footer__nav" aria-label="Footer">
@@ -71,6 +75,10 @@ export function App() {
       <a className="skiplink" href="#main">
         Skip to the race
       </a>
+      <div className="printhead" aria-hidden="true">
+        <strong>The Slow League</strong>
+        <span>Est. 1907 · Garden wall, England · Vol. XIX</span>
+      </div>
       <Header />
       <main id="main">{page}</main>
       <Footer />

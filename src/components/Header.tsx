@@ -65,9 +65,12 @@ export function Header() {
       <div className="masthead__inner wrap">
         <Link to="/" className="brand" aria-label="The Slow League, home">
           <span className="brand__mark">
-            <SnailMark id="pemberton" size={22} />
+            <SnailMark id="pemberton" size={24} />
           </span>
-          <span className="brand__name">The Slow League</span>
+          <span className="brand__word">
+            <span className="brand__name">The Slow League</span>
+            <span className="brand__est">Est. 1907 · Vol. XIX</span>
+          </span>
         </Link>
 
         <nav className="nav" aria-label="Main">
