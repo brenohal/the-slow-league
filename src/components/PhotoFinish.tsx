@@ -67,6 +67,19 @@ export function PhotoFinish({
           {frames.map((frame, i) => (
             <div className="finish__frame" key={i}>
               <div className="finish__frame-rails">
+                <svg viewBox="0 0 100 60" preserveAspectRatio="none" aria-hidden="true">
+                  {Array.from({ length: 11 }).map((_, line) => (
+                    <line
+                      key={line}
+                      x1="0"
+                      x2="100"
+                      y1={line * 6}
+                      y2={line * 6}
+                      stroke="var(--hairline)"
+                      strokeWidth="0.4"
+                    />
+                  ))}
+                </svg>
                 {frame.rows.map((row, i) => (
                   <span
                     className={`finish__dot${row.id === moment.id ? ' is-winner' : ''}`}

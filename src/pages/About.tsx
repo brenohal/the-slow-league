@@ -2,68 +2,73 @@ import { Link } from '../router'
 import { SNAILS } from '../data/snails'
 import { SnailMark } from '../components/SnailMark'
 import { formatTime } from '../engine/race'
+import { PageHead } from '../components/PageHead'
+
+const RULE_MARKS = ['I', 'II', 'III', 'IV']
 
 export function About() {
   return (
     <>
-      <section className="wrap page-head">
-        <p className="kicker">About the league</p>
-        <h1 className="display page-title">
-          A hundred centimetres,
-          <br />
-          taken seriously.
-        </h1>
-        <p className="lede">
-          A snail racing broadcast with no server, no database and no camera. The heat
-          you watch is calculated from the clock on your own device, so everybody sees
-          the same race at the same moment.
-        </p>
-      </section>
+      <PageHead
+        title={
+          <>
+            A hundred centimetres,
+            <br />
+            taken seriously.
+          </>
+        }
+        standfirst={
+          <>
+            A snail racing broadcast with no server, no database and no camera. The
+            heat you watch is calculated from the clock on your own device, so
+            everybody sees the same race at the same moment.
+          </>
+        }
+        folio="About the league"
+        note="Garden wall, England. Twelve starters, no reserves, and a flag that falls on time."
+      />
 
       <section className="wrap about">
         <div className="about__block">
-          <div className="rule-label">
-            <h2 className="rule-label__text">The rules</h2>
-            <span className="rule-label__note">Ratified 1907</span>
+          <div className="sectionhead">
+            <h2>The rules</h2>
+            <span className="sectionhead__note">Ratified 1907</span>
           </div>
           <ol className="rules">
-            <li>
-              <span className="num">01</span>
-              <p>
+            {[
+              <>
                 Twelve snails start from the line. The course is one hundred
                 centimetres of garden wall, finishing at a lettuce leaf of standard
                 size.
-              </p>
-            </li>
-            <li>
-              <span className="num">02</span>
-              <p>
+              </>,
+              <>
                 The flag falls at ninety seconds. A snail that reaches the leaf before
                 then is recorded, celebrated and printed as a photo finish. This is
                 rare, and is meant to be.
-              </p>
-            </li>
-            <li>
-              <span className="num">03</span>
-              <p>
+              </>,
+              <>
                 Snails may stop. Snails may appear to be thinking. No snail is
                 encouraged, hurried, or spoken to sharply.
-              </p>
-            </li>
-            <li>
-              <span className="num">04</span>
-              <p>
+              </>,
+              <>
                 Spectators may back one snail per heat. The snail is not informed. Your
                 picks are stored on your device and nowhere else.
-              </p>
-            </li>
+              </>,
+            ].map((rule, i) => (
+              <li key={i}>
+                <span className="rules__no" aria-hidden="true">
+                  {RULE_MARKS[i]}.
+                </span>
+                <p>{rule}</p>
+              </li>
+            ))}
           </ol>
         </div>
 
         <div className="about__block">
-          <div className="rule-label">
-            <h2 className="rule-label__text">The clock</h2>
-            <span className="rule-label__note">How the race is derived</span>
+          <div className="sectionhead">
+            <h2>The clock</h2>
+            <span className="sectionhead__note">How the race is derived</span>
           </div>
           <div className="prose__body">
             <p>
@@ -85,16 +90,16 @@ export function About() {
         </div>
 
         <div className="about__block about__wide">
-          <div className="rule-label">
-            <h2 className="rule-label__text">The field</h2>
-            <span className="rule-label__note">Twelve starters, no reserves</span>
+          <div className="sectionhead">
+            <h2>The field</h2>
+            <span className="sectionhead__note">Twelve starters, no reserves</span>
           </div>
           <ul className="roster">
             {SNAILS.map((snail, i) => (
               <li key={snail.id}>
                 <Link to={`/snail/${snail.id}`} className="rostercard">
-                  <span className="rostercard__no num">{String(i + 1).padStart(2, '0')}</span>
-                  <SnailMark id={snail.id} size={30} shell={snail.shell} />
+                  <span className="rostercard__no num">{i + 1}</span>
+                  <SnailMark id={snail.id} size={26} shell={snail.shell} />
                   <span className="rostercard__text">
                     <span className="rostercard__name">{snail.name}</span>
                     <span className="rostercard__house">{snail.house}</span>
@@ -107,9 +112,9 @@ export function About() {
         </div>
 
         <div className="about__block about__wide">
-          <div className="rule-label">
-            <h2 className="rule-label__text">Credits</h2>
-            <span className="rule-label__note">Such as they are</span>
+          <div className="sectionhead">
+            <h2>Credits</h2>
+            <span className="sectionhead__note">Such as they are</span>
           </div>
           <div className="prose__body prose__body--small">
             <p>

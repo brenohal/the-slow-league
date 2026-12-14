@@ -11,6 +11,7 @@ import { hasWebGL, initialView, type View } from '../stage/logic'
 import { getSnail } from '../data/snails'
 import { serialFor } from '../lib/liveStore'
 import { drawShareCard, shareOrDownload } from '../lib/shareCard'
+import { EmptyLane } from '../components/EmptyLane'
 
 /** The d= parameter, read from the address bar. */
 function dayParam(): string | null {
@@ -38,22 +39,23 @@ function NotOnTheCard({ raw }: { raw: string }) {
   })
 
   return (
-    <section className="wrap page-head">
-      <p className="kicker">Not on the card</p>
-      <h1 className="display page-title">{shown ? `No heat ${shown}.` : 'No such heat.'}</h1>
-      <p className="lede">
+    <section className="wrap blank">
+      <EmptyLane />
+      <h1 className="display blank__title">
+        {shown ? `No heat ${shown}.` : 'No such heat.'}
+      </h1>
+      <p className="blank__note">
         The card holds heats one to seven hundred and twenty, and only those that
         have been run. This one is not among them.
       </p>
-      <p>
-        <Link className="textlink" to="/archive">
+      <div className="blank__actions">
+        <Link className="btn" to="/archive">
           See the heats that were run
         </Link>
-        <span className="dot-sep" aria-hidden="true" />
         <Link className="textlink" to="/">
           Watch the live heat
         </Link>
-      </p>
+      </div>
     </section>
   )
 }
@@ -191,48 +193,68 @@ function FinishedHeat({ bucket }: { bucket: number }) {
         <span>Heat {heat.number}</span>
       </div>
 
-      <header className="heatpage__head">
-        <p className="kicker heatpage__kicker">
-          <span>{dayLabel(heat.startsAt)}</span>
-          <span className="dot-sep" aria-hidden="true" />
-          <span className="num">Gate {clockLabel(heat.startsAt)}</span>
-          <span className="dot-sep" aria-hidden="true" />
-          <span>Heat {heat.number} of 720</span>
-        </p>
-        <h1 className="display heatpage__title">
-          {winner.name} took heat {heat.number}.
-        </h1>
-        <p className="heatpage__standfirst">
-          {formatTime(heat.winningTime)} over the hundred centimetres. {finishers}{' '}
-          {finishers === 1 ? 'snail' : 'snails'} reached the leaf before the flag; the other{' '}
-          {heat.runs.length - finishers} were still somewhere on the wall.
-        </p>
-        <p className="heatpage__state">
-          The flag fell at 1:30. This heat is finished. The replay is yours to drive.
-        </p>
-        <div className="heatpage__links">
-          <button type="button" className="btn btn--inline" onClick={copy}>
-            Copy the heat link
-          </button>
-          <Link className="textlink" to={`/snail/${winner.id}`}>
-            {winner.name} in the form book
-          </Link>
-          <Link className="textlink" to="/archive">
-            The archive
-          </Link>
-        </div>
-        {status ? (
-          <p className="heatpage__status" role="status">
-            {status}
+      <header className="pagehead heatpage__head">
+        <div className="pagehead__main">
+          <h1 className="display pagehead__title">
+            {winner.name} took heat {heat.number}.
+          </h1>
+
+          <p className="heatpage__meta">
+            <span>{dayLabel(heat.startsAt)}</span>
+            <span className="dot-sep" aria-hidden="true" />
+            <span className="num">Gate {clockLabel(heat.startsAt)}</span>
+            <span className="dot-sep" aria-hidden="true" />
+            <span className="num">Heat {heat.number} of 720</span>
           </p>
-        ) : null}
+
+          <div className="heatpage__win">
+            <span className="heatpage__time num">{formatTime(heat.winningTime)}</span>
+            <span className="heatpage__win-note">
+              over one hundred centimetres of garden wall
+            </span>
+          </div>
+
+          <p className="heatpage__standfirst">
+            {finishers} {finishers === 1 ? 'snail' : 'snails'} reached the leaf before
+            the flag; the other {heat.runs.length - finishers} were still somewhere
+            on the wall.
+          </p>
+          <p className="heatpage__state">
+            The flag fell at 1:30. This heat is finished. The replay below is the
+            same race, second for second.
+          </p>
+        </div>
+
+        <aside className="pagehead__side">
+          <p className="pagehead__folio">The result sheet</p>
+          <p className="pagehead__note">
+            A heat keeps its own address. The day travels in the link, so it will
+            still print the same race next week.
+          </p>
+          <div className="heatpage__links">
+            <button type="button" className="btn btn--inline" onClick={copy}>
+              Copy the heat link
+            </button>
+            <Link className="textlink" to={`/snail/${winner.id}`}>
+              {winner.name} in the form book
+            </Link>
+            <Link className="textlink" to="/archive">
+              The archive
+            </Link>
+          </div>
+          {status ? (
+            <p className="heatpage__status" role="status">
+              {status}
+            </p>
+          ) : null}
+        </aside>
       </header>
 
       <section className="trackband" aria-label="The replay">
         <div className="trackband__bar">
-          <div className="rule-label rule-label--flush">
-            <h2 className="rule-label__text">The replay</h2>
-            <span className="rule-label__note">
+          <div className="sectionhead">
+            <h2 className="sectionhead__text">The replay</h2>
+            <span className="sectionhead__note">
               {`Won by ${winner.name} in ${formatTime(heat.winningTime)}`}
             </span>
           </div>
