@@ -48,16 +48,14 @@ export function LiveHero({ heat, over, date }: { heat: Heat; over: boolean; date
 
         <p className="hero__dateline">
           <span className="num">Heat {heat.number} of 720</span>
-          <span className="dot-sep" aria-hidden="true" />
-          <span>{date}</span>
-          <span className="dot-sep" aria-hidden="true" />
-          <span>Garden wall, England</span>
+          <span className="hero__dateline-date">{date}</span>
+          <span className="hero__dateline-place">Garden wall, England</span>
         </p>
 
         <p className="hero__standfirst">
           {over
-            ? `${formatTime(heat.winningTime)} over one hundred centimetres. ${heat.finishers.length} of twelve reached the leaf. The gate opens again at ${gateAt}.`
-            : 'Twelve snails, one hundred centimetres, ninety seconds of considered movement. One heat costs you a look and a minute and a half.'}
+            ? `${formatTime(heat.winningTime)} over one hundred centimetres. ${heat.finishers.length} of twelve reached the leaf; the gate opens again at ${gateAt}.`
+            : 'Twelve snails. One hundred centimetres. Ninety seconds of considered movement.'}
         </p>
       </div>
     </section>
