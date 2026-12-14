@@ -1,4 +1,4 @@
-import { useMemo } from 'react'
+import { Fragment, useMemo } from 'react'
 import { Link } from '../router'
 import { useHeatClock } from '../hooks'
 import { CYCLE_MS, formatTime, heatNumber } from '../engine/race'
@@ -117,34 +117,45 @@ export function Archive() {
             </tr>
           </thead>
           <tbody>
-            {rows.map((row) => (
-              <tr key={row.bucket}>
-                <td>
-                  <Link
-                    className="heatlink"
-                    to={heatPath({ number: row.number, startsAt: row.startsAt })}
-                    aria-label={`Heat ${row.number}, its own page`}
-                  >
-                    {row.number}
-                  </Link>
-                  <span className="gate">{timeOfDay(row.startsAt)}</span>
-                  <span className="day">{dayOf(row.startsAt)}</span>
-                </td>
-                <td>
-                  <Link className="rowlink" to={`/snail/${row.winnerId}`}>
-                    {row.winnerName}
-                  </Link>
-                  <span className="house winner-house">{row.winnerHouse}</span>
-                </td>
-                <td className="col-desk house-cell">{row.winnerHouse}</td>
-                <td className="col-desk gate-cell">
-                  <span className="num">{timeOfDay(row.startsAt)}</span>
-                  <span className="day">{dayOf(row.startsAt)}</span>
-                </td>
-                <td className="num ta-r">{formatTime(row.winningTime)}</td>
-                <td className="num ta-r col-desk">{row.finishers}</td>
-              </tr>
-            ))}
+            {rows.map((row, index) => {
+              const day = dayOf(row.startsAt)
+              const previous = index > 0 ? dayOf(rows[index - 1].startsAt) : null
+              return (
+                <Fragment key={row.bucket}>
+                  {/* The ledger keeps the date even when the gate column is
+                      dropped on a phone: a run of heats crosses midnight. */}
+                  {day !== previous ? (
+                    <tr className="dayrule">
+                      <td colSpan={6}>{day}</td>
+                    </tr>
+                  ) : null}
+                  <tr>
+                    <td>
+                      <Link
+                        className="heatlink"
+                        to={heatPath({ number: row.number, startsAt: row.startsAt })}
+                        aria-label={`Heat ${row.number}, its own page`}
+                      >
+                        {row.number}
+                      </Link>
+                      <span className="gate">{timeOfDay(row.startsAt)}</span>
+                    </td>
+                    <td>
+                      <Link className="rowlink" to={`/snail/${row.winnerId}`}>
+                        {row.winnerName}
+                      </Link>
+                      <span className="house winner-house">{row.winnerHouse}</span>
+                    </td>
+                    <td className="col-desk house-cell">{row.winnerHouse}</td>
+                    <td className="col-desk gate-cell">
+                      <span className="num">{timeOfDay(row.startsAt)}</span>
+                    </td>
+                    <td className="num ta-r">{formatTime(row.winningTime)}</td>
+                    <td className="num ta-r col-desk">{row.finishers}</td>
+                  </tr>
+                </Fragment>
+              )
+            })}
           </tbody>
         </table>
 
