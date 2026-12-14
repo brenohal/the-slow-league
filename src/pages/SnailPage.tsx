@@ -74,7 +74,13 @@ export function SnailPage({ id }: { id: string }) {
       <section className="wrap snailhead">
         <div className="snailhead__portrait">
           <div className="portrait">
-            <SnailMark id={snail.id} size={220} shell={snail.shell} trail />
+            <SnailMark
+              id={snail.id}
+              size={220}
+              shell={snail.shell}
+              trail
+              label={`${snail.name}, drawn side on: a ${snail.shell} shell with its spiral, two eye stalks, and a trail behind`}
+            />
             <span className="portrait__caption">
               Plate {SNAILS.findIndex((s) => s.id === snail.id) + 1} · {snail.house}
             </span>
