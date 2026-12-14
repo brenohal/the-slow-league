@@ -60,7 +60,14 @@ export function StandingsTower({
         node.row.style.order = String(entry.rank)
         node.rank.textContent = String(entry.rank)
         node.cm.textContent = formatCm(coveredCm(entry.progress))
-        node.gap.textContent = standingGap(entry.rank, entry.progress, snap.leader.progress)
+        // The result column is centimetres. A finisher is zero behind the
+        // leader, not a word, so the numbers in the column stay comparable.
+        node.gap.textContent =
+          entry.rank === 1
+            ? '—'
+            : entry.progress >= 1
+              ? '0.0'
+              : standingGap(entry.rank, entry.progress, snap.leader.progress)
         node.row.classList.toggle('is-leader', entry.rank === 1)
         if (!interactive) continue
         const name = getSnail(entry.id)?.name ?? 'A snail'

@@ -39,11 +39,11 @@ function untilMidnight(ms: number): string {
 const RESULT_WORD: Record<CardResult, string> = { won: 'Won', lost: 'Lost' }
 
 /**
- * The front door's one action, in one slot.
+ * The entry form, at the foot of the live page.
  *
- * With no snail it is the entry list: twelve printed entries, pick one. With a
- * snail it is the day: the run of days, the card, and when the next one opens.
- * Nothing here implies an account, because there is none.
+ * With no snail it is twelve printed entries and one decision. With a snail it
+ * is the day: the run of days, the card, and when the next one opens. Nothing
+ * here implies an account, because there is none.
  */
 export function StableBand() {
   const stable = useStable()
@@ -54,11 +54,12 @@ export function StableBand() {
 function Adopt({ stable }: { stable: Stable }) {
   const [open, setOpen] = useState(true)
   const [pick, setPick] = useState(SNAILS[0].id)
+  const chosen = SNAILS.find((s) => s.id === pick)!
 
   if (!open) {
     return (
-      <section className="stable stable--bare" aria-label="Your snail">
-        <p className="stable__line">No snail of yours yet. The field runs either way.</p>
+      <section className="entry entry--collapsed" aria-label="Your snail">
+        <p>No snail of yours yet. The field runs either way.</p>
         <button type="button" className="textbtn" onClick={() => setOpen(true)}>
           Choose a snail
         </button>
@@ -67,14 +68,14 @@ function Adopt({ stable }: { stable: Stable }) {
   }
 
   return (
-    <section className="stable" aria-labelledby="adopt-h">
-      <div className="stable__head">
-        <h2 className="kicker" id="adopt-h">
-          No snail of yours
+    <section className="entry" aria-labelledby="adopt-h">
+      <div className="entry__head">
+        <h2 className="entry__title" id="adopt-h">
+          The entry form
         </h2>
-        <span className="kicker">Twelve entered</span>
+        <span className="entry__meta">Twelve entered</span>
       </div>
-      <p className="stable__lede">
+      <p className="entry__lede">
         Choose one. It is yours on this device: no account, no email, nothing to
         confirm. It stays in this browser and leaves with the cache.
       </p>
@@ -94,17 +95,18 @@ function Adopt({ stable }: { stable: Stable }) {
           </li>
         ))}
       </ul>
-      <div className="stable__actions">
+      <div className="entry__actions">
         <button
           type="button"
           className="btn"
           onClick={() => setStable(adopt(stable, pick))}
         >
-          Make {last(SNAILS.find((s) => s.id === pick)!.name)} yours
+          Make {last(chosen.name)} yours
         </button>
         <button type="button" className="textbtn" onClick={() => setOpen(false)}>
           Not now
         </button>
+        <span className="entry__note">Kept on this device.</span>
       </div>
     </section>
   )
@@ -122,38 +124,38 @@ function MyDay({ stable, mine }: { stable: Stable; mine: Snail }) {
   const backed = card ? getSnail(card.snailId) : null
 
   return (
-    <section className="stable" aria-labelledby="stable-h">
+    <section className="dayband" aria-labelledby="stable-h">
       <h2 className="sr-only" id="stable-h">
         Your snail and today&rsquo;s card
       </h2>
 
-      <div className="stable__run">
-        <p className="stable__mine">
-          <SnailMark id={mine.id} size={22} shell={mine.shell} />
-          <Link to={`/snail/${mine.id}`} className="stable__minename">
+      <div className="dayband__run">
+        <p className="dayband__mine">
+          <SnailMark id={mine.id} size={24} shell={mine.shell} />
+          <Link to={`/snail/${mine.id}`} className="dayband__minename">
             {mine.name}
           </Link>
-          <span className="stable__house">{mine.house}</span>
+          <span className="dayband__house">{mine.house}</span>
         </p>
         {run > 0 ? (
-          <p className="stable__streak">
-            <span className="stable__n display num">{run}</span>
-            <span className="stable__streaktext">
+          <p className="dayband__streak">
+            <span className="dayband__n display num">{run}</span>
+            <span className="dayband__streaktext">
               {run === 1 ? 'day running' : 'days running'}
             </span>
           </p>
         ) : (
-          <p className="stable__streak stable__streak--none">
-            <span className="stable__streaktext">No run yet. One card starts it.</span>
+          <p className="dayband__streak dayband__streak--none">
+            <span className="dayband__streaktext">No run yet. One card starts it.</span>
           </p>
         )}
-        <p className="stable__record">
+        <p className="dayband__record">
           {tally.made === 0
             ? 'No card torn yet.'
             : `${tally.wins} of ${tally.made} cards have won.`}{' '}
           {tally.lastFive.length > 0 ? (
             <span
-              className="stable__dots"
+              className="dayband__dots"
               aria-label={`Last ${tally.lastFive.length}: ${tally.lastFive
                 .map((result) => RESULT_WORD[result].toLowerCase())
                 .join(', ')}`}
@@ -161,7 +163,7 @@ function MyDay({ stable, mine }: { stable: Stable; mine: Snail }) {
               {tally.lastFive.map((result, index) => (
                 <span
                   key={index}
-                  className={`stable__dot${result === 'won' ? ' is-won' : ''}`}
+                  className={`dayband__dot${result === 'won' ? ' is-won' : ''}`}
                 />
               ))}
             </span>
@@ -169,20 +171,20 @@ function MyDay({ stable, mine }: { stable: Stable; mine: Snail }) {
         </p>
       </div>
 
-      <div className="stable__card">
+      <div className="dayband__card">
         {card == null ? (
           <>
-            <div className="stable__head">
-              <p className="kicker">
-                Today&rsquo;s card · heat {gate.number} · gate {timeOfDay(gate.startsAt)}
-              </p>
-              <span className="kicker">Free · one a day</span>
+            <div className="dayband__cardhead">
+              <h3 className="dayband__cardtitle">
+                Today&rsquo;s card · heat {gate.number}
+              </h3>
+              <span className="dayband__cardmeta">Gate {timeOfDay(gate.startsAt)} · free · one a day</span>
             </div>
-            <p className="stable__lede">
+            <p className="entry__lede" style={{ marginTop: 'var(--s2)' }}>
               Back one snail in that heat. The card settles itself when the flag
               falls; come back and it will tell you.
             </p>
-            <ul className="field12 field12--tight">
+            <ul className="field12">
               {SNAILS.map((snail) => (
                 <li key={snail.id}>
                   <button
@@ -192,13 +194,13 @@ function MyDay({ stable, mine }: { stable: Stable; mine: Snail }) {
                     aria-label={`Back ${snail.name}`}
                     onClick={() => setPick(snail.id)}
                   >
-                    <SnailMark id={snail.id} size={22} shell={snail.shell} />
+                    <SnailMark id={snail.id} size={24} shell={snail.shell} />
                     <span className="field12__name">{last(snail.name)}</span>
                   </button>
                 </li>
               ))}
             </ul>
-            <div className="stable__actions">
+            <div className="entry__actions">
               <button
                 type="button"
                 className="btn"
@@ -206,22 +208,22 @@ function MyDay({ stable, mine }: { stable: Stable; mine: Snail }) {
               >
                 Tear the card
               </button>
-              <span className="stable__note">Kept on this device.</span>
+              <span className="entry__note">Kept on this device.</span>
             </div>
           </>
         ) : (
           <>
-            <div className="stable__head">
-              <p className="kicker">
-                Your card · heat {card.number} · gate {timeOfDay(card.startsAt)}
-              </p>
-              <span className="kicker">
-                {settled ? RESULT_WORD[settled.result] : 'Running'}
+            <div className="dayband__cardhead">
+              <h3 className="dayband__cardtitle">
+                Your card · heat {card.number}
+              </h3>
+              <span className="dayband__cardmeta">
+                Gate {timeOfDay(card.startsAt)} · {settled ? RESULT_WORD[settled.result] : 'Running'}
               </span>
             </div>
-            <p className="stable__backed display">{backed?.name ?? 'A snail'}</p>
+            <p className="dayband__backed display">{backed?.name ?? 'A snail'}</p>
             {settled ? (
-              <p className="stable__lede">
+              <p className="entry__lede">
                 {getSnail(settled.winnerId)?.name ?? 'Another snail'} took heat{' '}
                 {card.number} in {formatTime(settled.winningTime)}.{' '}
                 {settled.result === 'won'
@@ -229,7 +231,7 @@ function MyDay({ stable, mine }: { stable: Stable; mine: Snail }) {
                   : 'Your card is spent.'}
               </p>
             ) : (
-              <p className="stable__lede">
+              <p className="entry__lede">
                 The flag falls in{' '}
                 <LiveValue
                   className="num"
@@ -246,7 +248,7 @@ function MyDay({ stable, mine }: { stable: Stable; mine: Snail }) {
           </>
         )}
 
-        <p className="stable__next">
+        <p className="dayband__next">
           The next heat gates at {timeOfDay(gate.startsAt)}. Your next card opens
           at midnight UTC, in{' '}
           <LiveValue

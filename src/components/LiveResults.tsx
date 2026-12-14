@@ -42,7 +42,7 @@ export function LiveResults({
           entry.rank === 1
             ? '—'
             : entry.progress >= 1
-              ? 'at the leaf'
+              ? '0.0 cm'
               : `−${gapCm(snap.leader.progress, entry.progress).toFixed(1)} cm`,
       }
     })
@@ -50,11 +50,9 @@ export function LiveResults({
 
   return (
     <section className="results" aria-labelledby="results-h">
-      <div className="rule-label">
-        <h2 className="rule-label__text" id="results-h">
-          Finishing order
-        </h2>
-        <span className="rule-label__note">
+      <div className="sectionhead">
+        <h2 id="results-h">Finishing order</h2>
+        <span className="sectionhead__note">
           {formatTime(heat.winningTime)} · flag at 1:30
         </span>
       </div>
@@ -64,6 +62,9 @@ export function LiveResults({
           <tr>
             <th scope="col">Pos</th>
             <th scope="col">Snail</th>
+            <th scope="col" className="col-desk">
+              House
+            </th>
             <th scope="col" className="ta-r">
               Covered
             </th>
@@ -85,6 +86,7 @@ export function LiveResults({
                 </Link>
                 <span className="lanechip num">LN {String(row.lane).padStart(2, '0')}</span>
               </td>
+              <td className="col-desk house-cell">{row.snail.house}</td>
               <td className="num ta-r">
                 {row.reached ? 'at the leaf' : `${formatCm(row.cm)} cm`}
               </td>
