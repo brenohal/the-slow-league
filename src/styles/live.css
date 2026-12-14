@@ -9,7 +9,7 @@
 /* ---------- the front door ---------- */
 
 .hero {
-  padding-block: clamp(20px, 4.2vw, 38px) clamp(14px, 2.4vw, 22px);
+  padding-block: clamp(14px, 2.8vw, 26px) clamp(10px, 1.8vw, 16px);
 }
 
 .hero__lead {
@@ -18,7 +18,7 @@
 
 .hero__title {
   margin: 0;
-  font-size: clamp(34px, 5.2vw, 76px);
+  font-size: clamp(32px, 4.4vw, 64px);
   font-weight: 600;
   line-height: 0.98;
   letter-spacing: -0.036em;
@@ -47,19 +47,35 @@
   color: var(--muted);
 }
 
+/* The separator belongs to the item after it, so hiding an item on a phone
+   cannot leave a rule stranded at the end of the line. */
+.hero__dateline-date::before,
+.hero__dateline-place::before {
+  content: '·';
+  display: inline-block;
+  margin-inline: 7px;
+  opacity: 0.55;
+}
+
 .hero__standfirst {
   display: block;
   margin: var(--s2) 0 0;
   font-size: 15px;
-  line-height: 1.55;
+  line-height: 1.5;
   color: var(--body-text);
-  max-width: 68ch;
+  max-width: var(--measure);
+}
+
+@media (max-width: 719px) {
+  .hero__dateline-place {
+    display: none;
+  }
 }
 
 @media (min-width: 720px) {
   .hero__standfirst {
     font-size: 16.5px;
-    max-width: 68ch;
+    max-width: var(--measure);
   }
 }
 
@@ -143,9 +159,9 @@
 }
 
 .railcard__meta {
-  font-size: 9.5px;
+  font-size: 10px;
   font-weight: 600;
-  letter-spacing: 0.12em;
+  letter-spacing: 0.1em;
   text-transform: uppercase;
   color: var(--muted);
   white-space: nowrap;
@@ -248,14 +264,16 @@
 }
 
 .notebook__links a {
-  font-size: 9.5px;
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  font-size: 10px;
   font-weight: 600;
-  letter-spacing: 0.12em;
+  letter-spacing: 0.1em;
   text-transform: uppercase;
   text-decoration: none;
   color: var(--muted);
   border-bottom: 1px solid transparent;
-  padding-bottom: 1px;
   transition: color 160ms var(--ease), border-color 160ms var(--ease);
 }
 
@@ -268,6 +286,7 @@
 
 .trackband {
   position: relative;
+  scroll-margin-top: calc(var(--chrome-h) + var(--s2));
   border-top: var(--heavy);
   border-bottom: var(--strong);
   background: var(--paper);
@@ -280,7 +299,26 @@
   align-items: center;
   justify-content: space-between;
   gap: var(--s2) var(--s4);
-  padding-block: var(--s2);
+  padding-block: 0;
+}
+
+@media (max-width: 719px) {
+  /* The controls need the whole width on a phone. The heading stays in the
+     document for a screen reader; the stage says what the band is. */
+  .trackband__bar .sectionhead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    padding: 0;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+  }
+
+  .trackband__controls {
+    margin-left: auto;
+  }
 }
 
 .trackband__bar .sectionhead {
@@ -324,13 +362,14 @@
   background: none;
   display: inline-flex;
   align-items: center;
-  min-height: 30px;
+  justify-content: center;
+  min-height: 44px;
   padding: 0 10px;
   font-family: var(--sans);
-  font-size: 8.5px;
+  font-size: 10px;
   font-weight: 600;
   line-height: 1.2;
-  letter-spacing: 0.12em;
+  letter-spacing: 0.1em;
   text-transform: uppercase;
   color: var(--muted);
   cursor: pointer;
@@ -359,7 +398,7 @@
 
 .track {
   --snail-w: 38px;
-  --cols: 20px 16px minmax(0, 0.9fr) minmax(0, 1.1fr) 42px;
+  --cols: 24px 22px minmax(0, 0.86fr) minmax(0, 1.14fr) 46px;
   position: relative;
   padding: 0 var(--s3) 2px;
   background: var(--paper);
@@ -371,15 +410,15 @@
   gap: var(--s2);
   align-items: end;
   padding: 4px 0 3px;
-  height: 22px;
+  height: 26px;
   color: var(--muted);
 }
 
 .track__ruler-label {
   grid-column: 1 / 4;
-  font-size: 7.5px;
+  font-size: 10px;
   font-weight: 600;
-  letter-spacing: 0.14em;
+  letter-spacing: 0.1em;
   text-transform: uppercase;
   align-self: center;
 }
@@ -409,11 +448,11 @@
 
 .markscale__num {
   position: absolute;
-  top: -4px;
+  top: -6px;
   left: 3px;
-  font-size: 7px;
+  font-size: 10px;
   font-weight: 600;
-  letter-spacing: 0.06em;
+  letter-spacing: 0.04em;
   font-variant-numeric: tabular-nums;
 }
 
@@ -437,8 +476,8 @@
 }
 
 .track__ruler-dist {
-  font-size: 7.5px;
-  letter-spacing: 0.1em;
+  font-size: 10px;
+  letter-spacing: 0.08em;
   text-transform: uppercase;
   text-align: right;
 }
@@ -489,8 +528,8 @@
 }
 
 .lane__lane {
-  font-size: 7.5px;
-  letter-spacing: 0.06em;
+  font-size: 10px;
+  letter-spacing: 0.02em;
   color: var(--muted);
   text-align: center;
 }
@@ -504,9 +543,9 @@
 }
 
 .lane__name {
-  font-size: 10.5px;
+  font-size: 11px;
   font-weight: 600;
-  letter-spacing: 0.05em;
+  letter-spacing: 0.04em;
   text-transform: uppercase;
   white-space: nowrap;
   overflow: hidden;
@@ -518,7 +557,7 @@
 }
 
 .lane__gap {
-  font-size: 9px;
+  font-size: 10px;
   color: var(--muted);
   white-space: nowrap;
   overflow: hidden;
@@ -587,7 +626,7 @@
 }
 
 .lane__dist {
-  font-size: 12px;
+  font-size: 13px;
   font-weight: 500;
   letter-spacing: -0.01em;
   font-variant-numeric: tabular-nums;
@@ -647,8 +686,8 @@
   align-items: baseline;
   justify-content: space-between;
   gap: var(--s1) var(--s4);
-  padding: 6px 0 7px;
-  font-size: 9px;
+  padding: 7px 0 8px;
+  font-size: 10px;
   letter-spacing: 0.02em;
   color: var(--muted);
 }
@@ -664,7 +703,6 @@
     --snail-w: 52px;
     --cols: 30px 24px minmax(0, 160px) minmax(0, 1fr) 58px;
   }
-
   .track,
   .track__ruler {
     padding-inline: var(--s4);
@@ -680,12 +718,12 @@
   }
 
   .lane__lane {
-    font-size: 8.5px;
+    font-size: 10px;
   }
 
   .lane__name {
-    font-size: 11.5px;
-    letter-spacing: 0.05em;
+    font-size: 12px;
+    letter-spacing: 0.04em;
   }
 
   .lane__first {
@@ -715,18 +753,18 @@
   }
 
   .markscale__num {
-    font-size: 8px;
+    font-size: 10px;
   }
 
   .track__ruler-label,
   .track__ruler-dist {
-    font-size: 8px;
+    font-size: 10px;
   }
 
   .camera__btn {
-    min-height: 32px;
+    min-height: 44px;
     padding: 0 13px;
-    font-size: 9px;
+    font-size: 10px;
   }
 }
 
