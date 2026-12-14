@@ -13,7 +13,7 @@
 
 .stage3d {
   position: relative;
-  height: 348px;
+  height: 320px;
   overflow: hidden;
   background: var(--paper-2);
   isolation: isolate;
@@ -41,8 +41,8 @@
   left: 0;
   top: 0;
   margin: 0;
-  padding: 4px 7px;
-  font-size: 8px;
+  padding: 5px 8px;
+  font-size: 10px;
   font-weight: 600;
   letter-spacing: 0.13em;
   text-transform: uppercase;
@@ -66,8 +66,8 @@
   justify-content: space-between;
   gap: var(--s2);
   margin: 0;
-  padding: 4px 10px;
-  font-size: 8px;
+  padding: 6px 10px;
+  font-size: 10px;
   font-weight: 600;
   letter-spacing: 0.14em;
   text-transform: uppercase;
@@ -103,16 +103,17 @@
 
 .tower__btn {
   display: grid;
-  grid-template-columns: 13px minmax(0, 1fr) auto;
-  align-items: baseline;
+  grid-template-columns: 16px minmax(0, 1fr) auto;
+  align-items: center;
   gap: 0 4px;
   width: 100%;
-  padding: 5px 6px 6px;
+  min-height: 44px;
+  padding: 6px 6px;
   border: 0;
   background: none;
   color: var(--ink);
   font-family: var(--sans);
-  font-size: 9px;
+  font-size: 10px;
   line-height: 1.2;
   text-align: left;
   cursor: pointer;
@@ -121,7 +122,7 @@
 
 .tower__rank {
   font-family: var(--serif);
-  font-size: 11px;
+  font-size: 13px;
   font-weight: 600;
   color: var(--muted);
   font-variant-numeric: tabular-nums;
@@ -132,7 +133,7 @@
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-  font-size: 9px;
+  font-size: 10px;
   letter-spacing: 0.01em;
 }
 
@@ -140,12 +141,12 @@
   display: none;
   grid-column: 2 / 3;
   color: var(--muted);
-  font-size: 8.5px;
+  font-size: 10px;
 }
 
 .tower__gap {
   text-align: right;
-  font-size: 9px;
+  font-size: 10px;
   color: var(--muted);
   white-space: nowrap;
   overflow: hidden;
@@ -249,19 +250,19 @@
   }
 
   .tower__btn {
-    font-size: 10.5px;
-    padding: 6px 9px 7px;
-    grid-template-columns: 16px minmax(0, 1fr) 36px 44px;
+    font-size: 11px;
+    padding: 8px 9px;
+    grid-template-columns: 18px minmax(0, 1fr) 38px 44px;
   }
 
   .tower__name {
-    font-size: 10px;
+    font-size: 11px;
   }
 
   .tower__cm {
     display: block;
     grid-column: auto;
-    font-size: 9px;
+    font-size: 10px;
   }
 
   .tower__gap {
@@ -273,6 +274,41 @@
   .stage3d {
     height: 484px;
   }
+
+  /* Six chips a row: two rows of 44 px instead of three, so the wall starts
+     higher up the page on a desk screen. The centimetres go: at this width
+     the gap says the same thing and the names need the room. */
+  .tower__list {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+  }
+
+  .tower__btn {
+    grid-template-columns: 18px minmax(0, 1fr) 44px;
+  }
+
+  .tower__cm {
+    display: none;
+  }
+
+  .tower__row:nth-child(4n + 1) {
+    border-left: var(--hair);
+  }
+
+  .tower__row:nth-child(6n + 1) {
+    border-left: 0;
+  }
+
+  .tower__row:nth-child(-n + 4) {
+    border-bottom: 0;
+  }
+
+  .tower__row:nth-child(-n + 6) {
+    border-bottom: var(--hair);
+  }
+
+  .tower__row:nth-last-child(-n + 6) {
+    border-bottom: 0;
+  }
 }
 
 /* ---------- the flat-lanes switch, dressed like the camera tabs ---------- */
@@ -281,15 +317,16 @@
   appearance: none;
   display: inline-flex;
   align-items: center;
-  min-height: 30px;
+  justify-content: center;
+  min-height: 44px;
   padding: 0 9px;
   border: var(--strong);
   background: var(--paper);
   font-family: var(--sans);
-  font-size: 8.5px;
+  font-size: 10px;
   font-weight: 600;
   line-height: 1.2;
-  letter-spacing: 0.12em;
+  letter-spacing: 0.1em;
   text-transform: uppercase;
   color: var(--muted);
   white-space: nowrap;
@@ -313,9 +350,9 @@
 
 @media (min-width: 720px) {
   .viewtoggle {
-    min-height: 32px;
+    min-height: 44px;
     padding: 0 11px;
-    font-size: 9px;
+    font-size: 10px;
   }
 
   .trackband__controls {
