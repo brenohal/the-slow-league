@@ -4,6 +4,7 @@ import { getSnail } from '../data/snails'
 import { serialFor } from '../lib/liveStore'
 import { prefersReducedMotion } from '../engine/clock'
 import { paperTear } from '../lib/sound'
+import { useDialog } from '../lib/dialog'
 
 export interface TicketPick {
   id: string
@@ -31,6 +32,10 @@ export function TicketSheet({
   const serial = pick ? serialFor(heat.number, pick.lane) : ''
   const [typed, setTyped] = useState('')
   const closeRef = useRef<HTMLButtonElement>(null)
+  const sheetRef = useRef<HTMLDivElement>(null)
+
+  // Escape, the tab trap, a still page behind it, and focus back where it was.
+  useDialog(open, onClose, sheetRef)
 
   useEffect(() => {
     if (!open || !snail) return
@@ -47,23 +52,24 @@ export function TicketSheet({
       setTyped(name.slice(0, i))
       if (i >= name.length) window.clearInterval(timer)
     }, 42)
-    closeRef.current?.focus()
     return () => window.clearInterval(timer)
   }, [open, snail])
 
   useEffect(() => {
-    if (!open) return
-    const onKey = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') onClose()
-    }
-    window.addEventListener('keydown', onKey)
-    return () => window.removeEventListener('keydown', onKey)
-  }, [open, onClose])
+    if (open) closeRef.current?.focus()
+  }, [open])
 
   if (!open || !pick || !snail) return null
 
   return (
-    <div className="ticket" role="dialog" aria-modal="true" aria-labelledby="ticket-title">
+    <div
+      className="ticket"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="ticket-title"
+      ref={sheetRef}
+      tabIndex={-1}
+    >
       <button type="button" className="ticket__scrim" onClick={onClose} aria-label="Close ticket" tabIndex={-1} />
       <div className="ticket__sheet">
         <div className="ticket__tear" aria-hidden="true">

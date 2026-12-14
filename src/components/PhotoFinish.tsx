@@ -3,6 +3,7 @@ import { createPortal } from 'react-dom'
 import { RACE_MS, formatTime, standingsAt, type Heat } from '../engine/race'
 import { getSnail } from '../data/snails'
 import { SnailMark } from './SnailMark'
+import { useDialog } from '../lib/dialog'
 
 export interface FinishMoment {
   id: string
@@ -29,7 +30,10 @@ export function PhotoFinish({
   shareState: 'idle' | 'working' | 'done'
 }) {
   const closeRef = useRef<HTMLButtonElement>(null)
+  const cardRef = useRef<HTMLDivElement>(null)
   const snail = moment ? getSnail(moment.id) : null
+
+  useDialog(moment != null, onClose, cardRef)
 
   const frames = useMemo(() => {
     if (!moment) return []
@@ -41,21 +45,22 @@ export function PhotoFinish({
   }, [heat, moment])
 
   useEffect(() => {
-    if (!moment) return
-    const onKey = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') onClose()
-    }
-    window.addEventListener('keydown', onKey)
-    closeRef.current?.focus()
-    return () => window.removeEventListener('keydown', onKey)
-  }, [moment, onClose])
+    if (moment) closeRef.current?.focus()
+  }, [moment])
 
   if (!moment || !snail) return null
 
   // Rendered at the end of the body, so no transformed ancestor can turn the
   // fixed overlay back into a block in the flow.
   return createPortal(
-    <div className="finish" role="dialog" aria-modal="true" aria-labelledby="finish-title">
+    <div
+      className="finish"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="finish-title"
+      ref={cardRef}
+      tabIndex={-1}
+    >
       <button type="button" className="finish__scrim" onClick={onClose} aria-label="Close photo finish" tabIndex={-1} />
       <div className="finish__card">
         <header className="finish__head">
