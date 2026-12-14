@@ -1,342 +1,265 @@
 /* ==========================================================================
-   The almanac. The surface of the site, in one sheet.
+   The entry form and the visitor's day.
 
-   This loads after the others and restates hierarchy, not mechanics: the
-   track, the tower, the stage and the ticket keep their own sheets. Three
-   rules govern everything below.
-
-   1. One number in vermilion on a page. It is the number that page is about:
-      the run of days on the live page, the course record in the archive, the
-      fastest snail of the day. Everything else is ink, or a hairline.
-   2. Nothing floats. Blocks meet at a hairline, page edges at a 2 px rule,
-      and there is no shadow and no radius anywhere.
-   3. Left edges line up. Kicker, headline, figure and note all start on the
-      same margin; nothing is centred except a tab label.
-
-   The world is an English garden wall in 1907, printed as a racing almanac and
-   a festival programme. Paper, ink, Fraunces, Inter, letterpress dryness.
+   This band comes after the race, never before it. It is a printed entry list:
+   hairlines, surnames, houses, one decision. It is not a card, and there is no
+   account to make.
    ========================================================================== */
 
-/* ---------- the stable band, directly under the front door ---------- */
-
-/* The band sits inside the hero, so the live page's own grid still sees one
-   item and the race keeps its columns. */
-.hero__band {
-  grid-column: 1 / -1;
-  margin-top: var(--s4);
-  padding-block: var(--s4) 0;
-  border-top: var(--heavy);
+.entryband {
+  padding-top: var(--s6);
 }
 
-.hero__title {
-  font-size: clamp(36px, 9.6vw, 58px);
-  letter-spacing: -0.034em;
-}
-
-/* The hero is one column at every width. The headline gets the room it needs,
-   the two clock figures sit under it, and the band takes the full measure. */
-@media (min-width: 1080px) {
-  .hero {
-    display: block;
-  }
-
-  .hero__title {
-    font-size: clamp(58px, 6.4vw, 96px);
-    max-width: 18ch;
-  }
-
-  .hero__figs {
-    display: flex;
-    gap: var(--s6);
-    margin: var(--s4) 0 0;
-  }
-
-  .hero__band {
-    margin-top: var(--s5);
-  }
-}
-
-/* The line that says what a look buys. It is the front door's argument, so it
-   is present at every width. */
-.hero__standfirst {
-  display: block;
-  margin: var(--s2) 0 0;
-  font-size: 12.5px;
-  line-height: 1.5;
-  color: var(--body-text);
-  max-width: 52ch;
-}
-
-@media (min-width: 720px) {
-  .hero__standfirst {
-    font-size: 14px;
-    max-width: 58ch;
-  }
-}
-
-.stable {
+.entry {
   display: grid;
-  gap: var(--s4) var(--s6);
+  gap: var(--s3);
 }
 
-.stable__head {
+.entry__head {
   display: flex;
   align-items: baseline;
   justify-content: space-between;
   gap: var(--s3);
-  border-top: var(--strong);
-  padding-top: var(--s1);
+  border-top: var(--heavy);
+  padding-top: var(--s2);
 }
 
-.stable__head .kicker {
+.entry__title {
+  margin: 0;
+  font-family: var(--serif);
+  font-size: clamp(24px, 4.4vw, 34px);
+  font-weight: 600;
+  letter-spacing: -0.03em;
+  line-height: 1.05;
   color: var(--ink);
 }
 
-.stable__lede {
-  margin: var(--s2) 0 0;
-  font-size: 12.5px;
-  line-height: 1.5;
-  color: var(--body-text);
-  max-width: 54ch;
-}
-
-.stable--bare {
-  gap: var(--s2);
-}
-
-.stable__line {
-  margin: 0;
-  font-size: 12.5px;
-  color: var(--muted);
-}
-
-.stable__actions {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: var(--s3);
-  margin-top: var(--s3);
-}
-
-.stable__actions .textbtn {
-  margin-top: 0;
-}
-
-.stable__note {
+.entry__meta {
   font-size: 10px;
-  letter-spacing: 0.02em;
+  font-weight: 600;
+  letter-spacing: 0.13em;
+  text-transform: uppercase;
   color: var(--muted);
+  white-space: nowrap;
 }
 
-/* The twelve entered, as a printed entry list. Three columns on a phone, six
-   on a desk screen. Each entry is a ruled cell, not a card. */
+.entry__lede {
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.55;
+  color: var(--body-text);
+  max-width: 62ch;
+}
+
+/* Twelve entries, as a ruled list. Two columns on a phone, four on a desk. */
 .field12 {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 0;
-  margin: var(--s3) 0 0;
+  margin: var(--s2) 0 0;
   padding: 0;
   list-style: none;
   border-top: var(--hair);
-  border-left: var(--hair);
 }
 
 .field12 li {
-  display: flex;
-  border-right: var(--hair);
+  min-width: 0;
   border-bottom: var(--hair);
 }
 
+.field12 li:nth-child(odd) {
+  border-right: var(--hair);
+  padding-right: var(--s3);
+}
+
+.field12 li:nth-child(even) {
+  padding-left: var(--s3);
+}
+
 .field12__btn {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 2px;
+  display: grid;
+  grid-template-columns: 24px minmax(0, 1fr);
+  grid-template-areas:
+    'mark name'
+    'mark house';
+  align-items: center;
+  gap: 0 6px;
   width: 100%;
-  padding: var(--s2) var(--s2) var(--s3);
+  padding: 8px 0;
   border: 0;
   background: none;
   color: inherit;
   text-align: left;
   cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition: background 160ms var(--ease);
 }
 
 .field12__btn:hover {
-  background: var(--surface);
+  background: rgba(25, 21, 16, 0.035);
+}
+
+.field12__btn:hover .field12__name {
+  color: var(--vermilion-ink);
+}
+
+.field12__btn .snailmark {
+  grid-area: mark;
+  align-self: center;
+  justify-self: start;
+}
+
+.field12__btn.is-on .field12__name {
+  color: var(--vermilion-ink);
 }
 
 .field12__btn.is-on {
-  background: var(--ink);
-  color: var(--paper);
+  background: var(--vermilion-wash);
 }
 
-.field12__btn.is-on .field12__house {
-  color: var(--on-ink-dim);
+/* The card's own picker is a compact block, three names to a row. */
+.dayband .field12 {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  column-gap: var(--s3);
+  border-top: 0;
+  margin-top: var(--s3);
+}
+
+.dayband .field12 li {
+  border-bottom: var(--hair);
+}
+
+.dayband .field12 li:nth-child(odd) {
+  border-right: 0;
+  padding-right: 0;
+}
+
+.dayband .field12 li:nth-child(even) {
+  padding-left: 0;
+}
+
+.dayband .field12__name {
+  font-size: 13px;
+}
+
+.dayband .field12__house {
+  display: none;
 }
 
 .field12__name {
-  font-size: 11px;
+  grid-area: name;
+  align-self: end;
+  font-family: var(--serif);
+  font-size: 14px;
   font-weight: 600;
-  letter-spacing: -0.01em;
-  line-height: 1.2;
-  overflow-wrap: anywhere;
+  letter-spacing: -0.015em;
+  line-height: 1.15;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  transition: color 160ms var(--ease);
 }
 
 .field12__house {
+  grid-area: house;
+  align-self: start;
   font-size: 8.5px;
-  letter-spacing: 0.06em;
+  line-height: 1.3;
+  letter-spacing: 0.05em;
   text-transform: uppercase;
   color: var(--muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
-.field12--tight .field12__btn {
-  flex-direction: row;
-  align-items: center;
-  gap: var(--s2);
-  padding: var(--s2);
-}
-
-/* ---------- the day: the run, then the card ---------- */
-
-.stable__run {
-  display: grid;
-  gap: var(--s2);
-  align-content: start;
-}
-
-.stable__mine {
+.entry__actions {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  gap: var(--s2);
-  margin: 0;
+  gap: var(--s3) var(--s5);
+  margin-top: var(--s1);
+}
+
+.entry__actions .textbtn {
+  margin-top: 0;
+}
+
+.entry__note {
   font-size: 11px;
-}
-
-.stable__minename {
-  font-weight: 600;
-  text-decoration: none;
-  border-bottom: 1px solid var(--hairline);
-}
-
-.stable__minename:hover {
-  border-bottom-color: var(--ink);
-}
-
-.stable__house {
-  font-size: 8.5px;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: var(--muted);
-}
-
-/* The most important number on the page, and the only vermilion one. */
-.stable__streak {
-  display: flex;
-  align-items: baseline;
-  gap: var(--s2);
-  margin: var(--s1) 0 0;
-}
-
-.stable__n {
-  font-size: clamp(52px, 15vw, 86px);
-  line-height: 0.82;
-  color: var(--vermilion);
-  animation: inked 260ms var(--ease) both;
-}
-
-.stable__streaktext {
-  font-family: var(--sans);
-  font-size: 10px;
-  font-weight: 600;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-  color: var(--ink);
-  max-width: 8ch;
-  line-height: 1.35;
-}
-
-.stable__streak--none .stable__streaktext {
-  font-size: 11px;
-  letter-spacing: 0.02em;
-  text-transform: none;
-  font-weight: 400;
-  color: var(--muted);
-  max-width: 26ch;
-}
-
-@keyframes inked {
-  from {
-    opacity: 0;
-    transform: translateY(-3px);
-  }
-  to {
-    opacity: 1;
-    transform: none;
-  }
-}
-
-.stable__record {
-  margin: 0;
-  font-size: 10.5px;
-  line-height: 1.45;
-  color: var(--muted);
-}
-
-.stable__dots {
-  display: inline-flex;
-  gap: 3px;
-  vertical-align: -1px;
-  margin-left: 3px;
-}
-
-.stable__dot {
-  width: 7px;
-  height: 7px;
-  background: var(--hairline);
-}
-
-.stable__dot.is-won {
-  background: var(--vermilion);
-}
-
-.stable__card {
-  border-top: var(--strong);
-  padding-top: var(--s1);
-}
-
-.stable__backed {
-  margin: var(--s2) 0 0;
-  font-size: clamp(22px, 5.4vw, 30px);
-  letter-spacing: -0.024em;
-}
-
-.stable__next {
-  margin: var(--s3) 0 0;
-  padding-top: var(--s2);
-  border-top: var(--hair);
-  font-size: 10.5px;
   line-height: 1.5;
   color: var(--muted);
-  max-width: 62ch;
+}
+
+/* The chosen snail, in the masthead and in the band's compact state. */
+.mine {
+  display: none;
+  align-items: center;
+  gap: 6px;
+  height: var(--header-h);
+  color: var(--ink);
+  text-decoration: none;
+  flex: 0 0 auto;
+}
+
+.mine__name {
+  font-size: 9px;
+  font-weight: 600;
+  letter-spacing: 0.11em;
+  text-transform: uppercase;
+  border-bottom: 1px solid var(--hairline);
+  padding-bottom: 1px;
 }
 
 @media (min-width: 720px) {
+  .field12__btn {
+    grid-template-columns: 28px minmax(0, 1fr);
+  }
+
+  .mine {
+    display: inline-flex;
+    margin-left: auto;
+    padding-left: var(--s4);
+    border-left: var(--hair);
+  }
+
+  .mine__name {
+    display: inline;
+  }
+
+  .mine + .chip {
+    margin-left: 0;
+    padding-left: var(--s4);
+  }
+
   .field12 {
     grid-template-columns: repeat(4, minmax(0, 1fr));
   }
-  .stable__lede {
-    font-size: 13px;
-  }
-}
 
-@media (min-width: 900px) {
-  .stable {
-    grid-template-columns: 260px minmax(0, 1fr);
-    gap: var(--s6);
+  .field12 li:nth-child(odd) {
+    border-right: 0;
+    padding-right: 0;
   }
-  /* The card is the action, so it takes the wider column. */
-  .stable--bare {
-    grid-template-columns: minmax(0, 1fr);
+
+  .field12 li:nth-child(even) {
+    padding-left: 0;
+  }
+
+  .field12 li:not(:nth-child(4n + 1)) {
+    border-left: var(--hair);
+    padding-left: var(--s4);
+  }
+
+  .field12 li:nth-child(-n + 4) {
+    border-top: 0;
+  }
+
+  .field12__name {
+    font-size: 15px;
+  }
+
+  .field12__house {
+    font-size: 9px;
   }
 }
 
@@ -344,463 +267,191 @@
   .field12 {
     grid-template-columns: repeat(6, minmax(0, 1fr));
   }
-  .stable {
-    grid-template-columns: 300px minmax(0, 1fr);
-  }
-}
 
-/* ---------- the visitor's snail, in the masthead ---------- */
-
-.mine {
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
-  height: var(--header-h);
-  text-decoration: none;
-  color: var(--ink);
-  flex: 0 0 auto;
-}
-
-.mine__name {
-  display: none;
-  font-size: 9px;
-  font-weight: 600;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
-  border-bottom: 1px solid var(--hairline);
-  padding-bottom: 1px;
-}
-
-@media (min-width: 720px) {
-  .mine {
-    margin-left: auto;
-    padding-left: var(--s4);
-    border-left: var(--hair);
-  }
-  .mine__name {
-    display: inline;
-  }
-  .mine + .chip {
-    margin-left: 0;
+  .field12 li:not(:nth-child(4n + 1)) {
     border-left: 0;
-    padding-left: var(--s3);
+    padding-left: 0;
+  }
+
+  .field12 li:not(:nth-child(6n + 1)) {
+    border-left: var(--hair);
+    padding-left: var(--s4);
   }
 }
 
-/* ---------- page heads: one rule, one headline, one number ---------- */
+/* ---------- the day, once a snail is yours ---------- */
 
-.page-head {
-  padding-block: var(--s5) var(--s4);
-}
-
-.page-head .kicker {
-  padding-bottom: var(--s2);
-  border-bottom: var(--strong);
-  display: block;
-}
-
-.page-title {
-  margin: var(--s3) 0 0;
-  font-size: clamp(34px, 9vw, 76px);
-  line-height: 0.94;
-  letter-spacing: -0.034em;
-  text-wrap: balance;
-}
-
-.page-head .lede {
-  margin: var(--s3) 0 0;
-  font-size: 13px;
-  line-height: 1.5;
-  color: var(--body-text);
-  max-width: 56ch;
+.dayband {
+  display: grid;
+  gap: var(--s4);
+  border-top: var(--heavy);
+  padding-top: var(--s3);
 }
 
 @media (min-width: 720px) {
-  .page-head {
-    padding-block: var(--s6) var(--s5);
-  }
-  .page-head .lede {
-    font-size: 14px;
+  .dayband {
+    grid-template-columns: 260px minmax(0, 1fr);
+    gap: var(--s7);
+    align-items: start;
   }
 }
 
-/* ---------- the record book: ruled columns, one leading figure ---------- */
-
-.records__grid {
+.dayband__run {
   display: grid;
-  gap: 0;
-  margin-top: var(--s3);
-  border-top: var(--hair);
-  border-left: var(--hair);
+  gap: var(--s2);
+  align-content: start;
 }
 
-.recordcard {
+.dayband__mine {
   display: flex;
-  flex-direction: column;
-  padding: var(--s3);
-  border-right: var(--hair);
-  border-bottom: var(--hair);
+  align-items: center;
+  gap: var(--s2);
+  margin: 0;
+  font-size: 13px;
 }
 
-.recordcard .kicker {
-  color: var(--ink);
-}
-
-.recordcard__value {
-  margin: var(--s2) 0 0;
+.dayband__minename {
   font-family: var(--serif);
+  font-size: 17px;
   font-weight: 600;
-  font-size: clamp(26px, 6vw, 34px);
-  line-height: 1;
-  letter-spacing: -0.028em;
-  font-variant-numeric: tabular-nums lining-nums;
-}
-
-.recordcard--lead .recordcard__value {
-  color: var(--vermilion);
-  font-size: clamp(40px, 11vw, 62px);
-}
-
-.recordcard__name {
-  margin: var(--s2) 0 0;
-  font-size: 12px;
-  font-weight: 600;
-  letter-spacing: -0.01em;
-}
-
-.recordcard__name a {
+  letter-spacing: -0.02em;
   text-decoration: none;
   border-bottom: 1px solid var(--hairline);
 }
 
-.recordcard__name a:hover {
+.dayband__minename:hover {
   border-bottom-color: var(--vermilion);
 }
 
-.recordcard__note {
-  margin: var(--s1) 0 0;
-  font-size: 10.5px;
-  line-height: 1.45;
+.dayband__house {
+  font-size: 9px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
   color: var(--muted);
-  max-width: 34ch;
 }
 
-/* The leading figure takes the full measure on a phone: it is the number the
-   page is about. */
-.recordcard--lead {
-  grid-column: span 2;
+.dayband__streak {
+  display: flex;
+  align-items: baseline;
+  gap: var(--s2);
+  margin: var(--s1) 0 0;
 }
 
-@media (min-width: 720px) {
-  .records__grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-  .recordcard--lead {
-    padding: var(--s4) var(--s4) var(--s5);
-  }
+.dayband__n {
+  font-size: clamp(56px, 15vw, 88px);
+  line-height: 0.82;
+  color: var(--vermilion);
+  animation: inked 420ms var(--ease) both;
 }
 
-@media (min-width: 1080px) {
-  .records__grid {
-    grid-template-columns: 1.5fr 1fr 1fr 1fr;
-  }
-  .recordcard--lead {
-    grid-column: span 1;
-  }
-}
-
-/* ---------- tables: printed ledger, not a dashboard ---------- */
-
-.data-table {
-  width: 100%;
-  border-collapse: collapse;
-  margin-top: var(--s2);
-}
-
-.data-table th {
-  padding: 0 var(--s2) var(--s1) 0;
-  border-bottom: var(--strong);
-  font-family: var(--sans);
-  font-size: 8.5px;
+.dayband__streaktext {
+  font-size: 10px;
   font-weight: 600;
   letter-spacing: 0.13em;
   text-transform: uppercase;
-  color: var(--muted);
-  text-align: left;
-  vertical-align: bottom;
-  white-space: nowrap;
+  color: var(--ink);
+  max-width: 9ch;
+  line-height: 1.35;
 }
 
-.data-table th.ta-r {
-  text-align: right;
-}
-
-.data-table td {
-  padding: var(--s2) var(--s2) var(--s2) 0;
-  border-bottom: var(--hair);
+.dayband__streak--none .dayband__streaktext {
   font-size: 12px;
-  vertical-align: baseline;
+  letter-spacing: 0.01em;
+  text-transform: none;
+  font-weight: 400;
+  color: var(--muted);
+  max-width: 28ch;
 }
 
-.data-table td.ta-r {
-  text-align: right;
-  padding-right: 0;
-}
-
-.data-table tbody tr:hover td {
-  background: var(--surface);
-}
-
-.data-table .house {
-  display: block;
-  font-size: 8.5px;
-  letter-spacing: 0.07em;
-  text-transform: uppercase;
+.dayband__record {
+  margin: 0;
+  font-size: 11.5px;
+  line-height: 1.5;
   color: var(--muted);
 }
 
-.data-table .rowlink {
-  text-decoration: none;
-  border-bottom: 1px solid transparent;
+.dayband__dots {
+  display: inline-flex;
+  gap: 3px;
+  vertical-align: -1px;
+  margin-left: 4px;
 }
 
-.data-table .rowlink:hover {
-  border-bottom-color: var(--ink);
+.dayband__dot {
+  width: 7px;
+  height: 7px;
+  background: var(--hairline);
 }
 
-.data-table .heatlink {
+.dayband__dot.is-won {
+  background: var(--vermilion);
+}
+
+.dayband__card {
+  border-top: var(--strong);
+  padding-top: var(--s2);
+  min-width: 0;
+}
+
+.dayband__cardhead {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--s3);
+}
+
+.dayband__cardtitle {
+  margin: 0;
+  font-size: 10px;
   font-weight: 600;
-  border-bottom: 1px solid var(--hairline);
+  letter-spacing: 0.13em;
+  text-transform: uppercase;
+  color: var(--ink);
 }
 
-.data-table .heatlink:hover {
-  border-bottom-color: var(--vermilion);
+.dayband__cardmeta {
+  font-size: 10px;
+  letter-spacing: 0.04em;
+  color: var(--muted);
 }
 
-@media (min-width: 720px) {
-  .data-table th {
-    padding-bottom: var(--s2);
-  }
-  .data-table td {
-    padding-block: var(--s3);
-    font-size: 13px;
-  }
+.dayband__backed {
+  margin: var(--s2) 0 0;
+  font-size: clamp(24px, 5.4vw, 32px);
+  letter-spacing: -0.026em;
 }
 
-/* A phone keeps four columns: heat, gate, winner, time. The leaf count is a
-   desk-screen detail, and a fifth column pushed the time off the edge. */
-@media (max-width: 719px) {
-  .data-table .col-leaf {
-    display: none;
-  }
-  .data-table th,
-  .data-table td {
-    padding-right: var(--s1);
-  }
-  .data-table td {
-    font-size: 11.5px;
-  }
-  .data-table .house {
-    font-size: 8px;
-  }
-}
-
-/* ---------- the archive and the day, on one column of rules ---------- */
-
-.archive-table,
-.heatpage {
-  margin-top: var(--s6);
-}
-
-.archive-note {
-  margin: var(--s3) 0 0;
-  font-size: 10.5px;
-  line-height: 1.5;
+.dayband__next {
+  margin: var(--s4) 0 0;
+  padding-top: var(--s2);
+  border-top: var(--hair);
+  font-size: 11.5px;
+  line-height: 1.55;
   color: var(--muted);
   max-width: 62ch;
 }
 
-.archive-note + .archive-note {
-  margin-top: var(--s2);
-}
-
-/* ---------- footer: the imprint ---------- */
-
-.footer {
+.entry--collapsed {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--s2) var(--s5);
   border-top: var(--heavy);
-  margin-top: var(--s7);
-  padding-block: var(--s4) var(--s5);
+  padding-top: var(--s3);
 }
 
-.footer__nav a {
-  border-bottom-color: transparent;
-}
-
-.footer__nav a:hover {
-  border-bottom-color: var(--ink);
-}
-
-/* ---------- the picker: one column, names whole ---------- */
-
-/* The adopt band shares .stable with the day's band, whose two columns are for
-   the run and the card. Its own parts take the full measure, so the twelve
-   entries are never squeezed into the 300 px column. */
-.stable > .stable__head,
-.stable > .stable__lede,
-.stable > .field12,
-.stable > .stable__actions {
-  grid-column: 1 / -1;
-}
-
-/* A name is never broken. The cells are wide enough for the longest surname at
-   every width, so no word needs to split. */
-.field12__name {
-  font-size: 11px;
-  white-space: nowrap;
-  overflow-wrap: normal;
-  word-break: normal;
-  hyphens: none;
-}
-
-.field12__house {
-  font-size: 9px;
-  line-height: 1.3;
-  letter-spacing: 0.05em;
-  overflow-wrap: normal;
-  word-break: normal;
-  hyphens: none;
-  max-width: 100%;
-}
-
-@media (max-width: 479px) {
-  .field12__btn {
-    padding: var(--s2) 6px var(--s3);
-  }
-  .field12__name {
-    font-size: 10.5px;
-  }
-  .field12__house {
-    font-size: 8.5px;
-  }
-}
-
-/* ---------- the finishing order on a phone ---------- */
-
-/* Position, snail and distance covered. The gap and the halfway split are desk
-   details; five columns pushed the headings off the edge. */
-@media (max-width: 719px) {
-  .data-table .col-desk {
-    display: none;
-  }
-  .results .data-table th,
-  .results .data-table td {
-    padding-right: var(--s1);
-  }
-}
-
-/* ---------- the form book: one snail ---------- */
-
-.snailhead {
-  padding-block: var(--s5) var(--s4);
-}
-
-.snailhead .kicker {
-  display: block;
-  padding-bottom: var(--s2);
-  border-bottom: var(--strong);
-}
-
-.snailhead__name {
-  margin: var(--s3) 0 0;
-  font-size: clamp(34px, 9vw, 76px);
-  line-height: 0.94;
-  letter-spacing: -0.034em;
-  text-wrap: balance;
-}
-
-.snailhead__house {
-  margin: var(--s2) 0 0;
-  font-size: 10px;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-  color: var(--muted);
-}
-
-.snailhead .lede {
-  margin-top: var(--s3);
+.entry--collapsed p {
+  margin: 0;
   font-size: 13px;
-  line-height: 1.5;
   color: var(--body-text);
-  max-width: 56ch;
 }
 
-.snailhead__live {
-  font-size: 10.5px;
-  line-height: 1.5;
-  color: var(--muted);
-}
-
-@media (min-width: 720px) {
-  .snailhead {
-    padding-block: var(--s6) var(--s5);
-  }
-  .snailhead .lede {
-    font-size: 14px;
-  }
-}
-
-/* ---------- one heat ---------- */
-
-.heatpage__head {
-  padding-block: var(--s5) var(--s4);
-}
-
-.heatpage__kicker {
-  display: block;
-  padding-bottom: var(--s2);
-  border-bottom: var(--strong);
-}
-
-/* The heat header's separators had no room, so the date ran into the gate. */
-.heatpage__kicker .dot-sep,
-.snailhead .kicker .dot-sep {
-  margin-inline: var(--s2);
-}
-
-.heatpage__title {
-  margin: var(--s3) 0 0;
-  font-size: clamp(34px, 9vw, 76px);
-  line-height: 0.94;
-  letter-spacing: -0.034em;
-  text-wrap: balance;
-}
-
-.heatpage__standfirst {
-  margin: var(--s3) 0 0;
-  font-size: 13px;
-  line-height: 1.5;
-  color: var(--body-text);
-  max-width: 56ch;
-}
-
-.heatpage__state {
-  margin: var(--s2) 0 0;
-  font-size: 10.5px;
-  line-height: 1.5;
-  color: var(--muted);
-}
-
-@media (min-width: 720px) {
-  .heatpage__head {
-    padding-block: var(--s6) var(--s5);
-  }
-  .heatpage__standfirst {
-    font-size: 14px;
-  }
+.entry--collapsed .textbtn {
+  margin-top: 0;
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .stable__n {
+  .dayband__n {
     animation: none;
   }
 }
