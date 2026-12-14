@@ -1,24 +1,34 @@
 /* ==========================================================================
-   The Slow League — tokens, type and the few shared objects.
-   One spacing scale, one set of rule weights, one button.
+   The Slow League — the printed page.
+
+   One stock, one ink, one red. Fraunces for the display voice, Inter for the
+   small print. Every number that is measured is tabular. Every block sits on a
+   rule; nothing floats and nothing is a card.
+
+   Scale is deliberate: display 96/88/76, section 30, body 16.5, small print
+   12.5, label 10. There is nothing between the display and the section heads,
+   because those two voices are the whole page.
    ========================================================================== */
 
 :root {
   /* Paper and ink. */
-  --paper: #f2ede3;
-  --ink: #17140f;
-  --surface: #ede6d8;
-  --hairline: #d3cab8;
+  --paper: #f3eee4;
+  --paper-2: #ece5d6;
+  --surface: #e9e1d1;
+  --ink: #191510;
+  --ink-2: #3a332a;
+  --muted: #5c5345;
+  --hairline: #cec3ae;
 
-  /* Text. Ratios are against the surface each token sits on. */
-  --muted: #5c5447; /* 6.40:1 on paper, 6.01:1 on surface */
-  --vermilion: #b03a22; /* 5.18:1 on paper, and for paper on it */
-  --vermilion-ink: #a2321d; /* 5.98:1 on paper */
-  --on-ink: #eee8dd; /* 13:1 on ink */
-  --on-ink-dim: #c3bbae; /* 9.4:1 on ink */
-  --body-text: #3b352c;
+  /* One accent, from the ribbon and the gate stamp. 5.9:1 on paper. */
+  --vermilion: #a8351f;
+  --vermilion-ink: #8d2a17; /* 6.4:1 on paper */
+  --vermilion-wash: rgba(168, 53, 31, 0.07);
+  --on-ink: #f3eee4;
+  --on-ink-dim: #c9c0b2;
+  --body-text: #3a332a;
 
-  /* Spacing. Nothing in this stylesheet picks a number that is not here. */
+  /* Space. Four to ninety-six, nothing else. */
   --s1: 4px;
   --s2: 8px;
   --s3: 12px;
@@ -27,35 +37,41 @@
   --s6: 32px;
   --s7: 48px;
   --s8: 64px;
+  --s9: 96px;
 
-  /* Rule weights: hairline between neighbours, ink around a block, 2 px at a
-     page edge. */
+  /* Rules. Hairline between neighbours, ink around a block, double at an edge. */
   --hair: 1px solid var(--hairline);
   --strong: 1px solid var(--ink);
   --heavy: 2px solid var(--ink);
+  --double: 3px double var(--ink);
 
   --serif: 'Fraunces Variable', 'Fraunces', Georgia, 'Times New Roman', serif;
   --sans: 'Inter Variable', Inter, system-ui, -apple-system, 'Segoe UI', sans-serif;
 
-  --pad: clamp(14px, 4vw, 48px);
-  --maxw: 1400px;
-  --ease: cubic-bezier(0.22, 0.61, 0.36, 1);
+  /* Measures. Body copy never runs past 68 characters. */
+  --measure: 68ch;
+  --measure-wide: 74ch;
+  --measure-narrow: 52ch;
+
+  --pad: clamp(16px, 4.4vw, 52px);
+  --maxw: 1440px;
+  --ease: cubic-bezier(0.16, 1, 0.3, 1);
 
   /* Chrome is measured once and reused by every sticky offset. */
-  --header-h: 40px;
-  --tabs-h: 27px;
-  --ticker-h: 26px;
-  --chrome-h: 94px;
-  --lane-h: 41px;
+  --header-h: 48px;
+  --nav-h: 34px;
+  --ticker-h: 30px;
+  --chrome-h: 112px;
+  --lane-h: 43px;
 }
 
 @media (min-width: 720px) {
   :root {
-    --header-h: 60px;
-    --tabs-h: 0px;
-    --ticker-h: 30px;
-    --chrome-h: 91px;
-    --lane-h: 43px;
+    --header-h: 64px;
+    --nav-h: 0px;
+    --ticker-h: 32px;
+    --chrome-h: 96px;
+    --lane-h: 44px;
   }
 }
 
@@ -67,30 +83,38 @@
 
 html {
   -webkit-text-size-adjust: 100%;
+  background: var(--paper);
 }
 
 body {
   margin: 0;
   background: var(--paper);
-  color: var(--ink);
+  color: var(--ink-2);
   font-family: var(--sans);
   font-size: 16px;
-  line-height: 1.55;
+  line-height: 1.62;
   overflow-x: clip;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
   text-rendering: optimizeLegibility;
+  font-optical-sizing: auto;
 }
 
-/* Paper tooth. A little grain so the screen reads as stock, not pixels. */
+/* The stock itself: a real 256 px tile of uncoated paper, not a CSS gesture. */
 body::before {
   content: '';
   position: fixed;
   inset: 0;
   z-index: 1;
   pointer-events: none;
-  opacity: 0.038;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='140' height='140' filter='url(%23n)'/%3E%3C/svg%3E");
+  background-image: url('/textures/paper-fibre.png');
+  background-repeat: repeat;
+  background-size: 256px 256px;
+  opacity: 0.85;
+}
+
+main {
+  min-height: 60vh;
 }
 
 img,
@@ -107,33 +131,49 @@ button {
   font: inherit;
 }
 
+::selection {
+  background: var(--vermilion);
+  color: var(--paper);
+}
+
+/* A keyboard ring in the league's red, lifted off the stock by a paper edge. */
 :focus-visible {
-  outline: 2px solid var(--ink);
-  outline-offset: 2px;
+  outline: 2px solid var(--vermilion);
+  outline-offset: 3px;
+  box-shadow: 0 0 0 3px var(--paper);
 }
 
-main {
-  min-height: 60vh;
+@media (prefers-color-scheme: dark) {
+  /* The league is printed, not switched. */
+  :root {
+    color-scheme: light;
+  }
 }
 
-/* ---------- type ---------- */
+/* ---------- the display voice ---------- */
 
 .display {
   font-family: var(--serif);
   font-weight: 600;
-  font-variation-settings: 'SOFT' 0, 'WONK' 0, 'opsz' 96;
-  letter-spacing: -0.026em;
-  word-spacing: 0.03em;
-  line-height: 0.98;
+  font-variation-settings: 'SOFT' 0, 'WONK' 0, 'opsz' 144;
   font-optical-sizing: auto;
+  letter-spacing: -0.034em;
+  line-height: 0.92;
+  color: var(--ink);
 }
 
+.display em {
+  font-style: italic;
+  font-variation-settings: 'SOFT' 0, 'WONK' 1, 'opsz' 144;
+}
+
+/* A small-caps label, for a figure or a rule, never above a heading. */
 .kicker {
   font-family: var(--sans);
-  font-size: 9.5px;
+  font-size: 10px;
   font-weight: 600;
-  letter-spacing: 0.14em;
-  line-height: 1.25;
+  letter-spacing: 0.13em;
+  line-height: 1.3;
   text-transform: uppercase;
   color: var(--muted);
   margin: 0;
@@ -145,9 +185,11 @@ main {
 }
 
 .unit {
-  font-size: 0.74em;
-  color: var(--muted);
+  font-family: var(--sans);
+  font-size: 0.72em;
+  font-weight: 500;
   letter-spacing: 0.02em;
+  color: var(--muted);
 }
 
 .ta-r {
@@ -159,9 +201,10 @@ main {
   width: 3px;
   height: 3px;
   border-radius: 50%;
-  background: var(--muted);
+  background: currentColor;
   vertical-align: 2px;
-  opacity: 0.7;
+  opacity: 0.55;
+  margin-inline: 7px;
 }
 
 .sr-only {
@@ -180,17 +223,23 @@ main {
   position: absolute;
   left: -9999px;
   top: 0;
+  z-index: 100;
+}
+
+/* The letterhead appears only on paper. */
+.printhead {
+  display: none;
 }
 
 .skiplink:focus {
   left: 12px;
   top: 8px;
-  z-index: 100;
   background: var(--ink);
   color: var(--paper);
-  padding: 10px 14px;
-  font-size: 11px;
-  letter-spacing: 0.12em;
+  padding: 11px 16px;
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.13em;
   text-transform: uppercase;
   text-decoration: none;
 }
@@ -202,101 +251,140 @@ main {
   padding-inline: var(--pad);
 }
 
+/* ---------- prose ---------- */
+
+.prose {
+  font-size: 16px;
+  line-height: 1.62;
+  color: var(--body-text);
+}
+
+.prose p {
+  max-width: var(--measure);
+  margin: 0 0 var(--s3);
+}
+
+.prose p:last-child {
+  margin-bottom: 0;
+}
+
+.lede {
+  margin: 0;
+  font-size: 17px;
+  line-height: 1.55;
+  color: var(--body-text);
+  max-width: var(--measure);
+  text-wrap: pretty;
+}
+
+@media (min-width: 720px) {
+  .lede {
+    font-size: 20px;
+    line-height: 1.55;
+    letter-spacing: -0.006em;
+  }
+
+  .prose {
+    font-size: 16.5px;
+  }
+}
+
+/* ---------- the section rule ---------- */
+
+.sectionhead {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--s2) var(--s4);
+  border-top: var(--heavy);
+  padding-top: var(--s2);
+  margin: 0 0 var(--s3);
+}
+
+.sectionhead h2,
+.sectionhead__text {
+  margin: 0;
+  font-family: var(--sans);
+  font-size: 10.5px;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  line-height: 1.3;
+  text-transform: uppercase;
+  color: var(--ink);
+}
+
+.sectionhead__note {
+  font-size: 11px;
+  line-height: 1.4;
+  color: var(--muted);
+  text-align: right;
+  min-width: 0;
+}
+
+@media (max-width: 719px) {
+  .sectionhead {
+    flex-wrap: wrap;
+  }
+
+  .sectionhead__note {
+    text-align: left;
+  }
+}
+
+/* ---------- links, buttons, touches ---------- */
+
 .textlink {
   color: var(--ink);
   text-decoration: none;
   border-bottom: 1px solid var(--vermilion);
   padding-bottom: 1px;
+  transition: color 180ms var(--ease), border-color 180ms var(--ease);
 }
 
-/* ---------- rules: one treatment for every labelled band ---------- */
-
-.rule-label {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: var(--s2);
-  border-top: var(--strong);
-  padding-top: var(--s1);
-  margin-bottom: var(--s2);
+.textlink:hover {
+  color: var(--vermilion-ink);
+  border-bottom-color: var(--vermilion-ink);
 }
-
-.rule-label--flush {
-  border-top: 0;
-  padding-top: 0;
-  margin-bottom: 0;
-}
-
-.rule-label__text {
-  margin: 0;
-  font-family: var(--sans);
-  font-size: 10px;
-  font-weight: 600;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-  color: var(--ink);
-}
-
-.rule-label__note {
-  font-size: 9px;
-  letter-spacing: 0.04em;
-  color: var(--muted);
-  text-align: right;
-  min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-/* On a phone the note goes under its heading. Beside it there is no room, and
-   the old side-by-side row hid the end of every note. */
-@media (max-width: 719px) {
-  .rule-label {
-    flex-direction: column;
-    align-items: flex-start;
-    gap: 1px;
-  }
-
-  .rule-label__note {
-    text-align: left;
-    white-space: normal;
-    overflow: visible;
-    text-overflow: clip;
-    overflow-wrap: anywhere;
-  }
-}
-
-/* ---------- the button ---------- */
 
 .btn {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: var(--s1);
-  padding: 9px 14px;
+  gap: var(--s2);
+  min-height: 40px;
+  padding: 11px 18px;
   background: var(--ink);
   color: var(--paper);
   border: 1px solid var(--ink);
-  border-radius: 2px;
+  border-radius: 0;
   font-family: var(--sans);
-  font-size: 9.5px;
+  font-size: 10.5px;
   font-weight: 600;
   letter-spacing: 0.13em;
+  line-height: 1.2;
   text-transform: uppercase;
   text-decoration: none;
   cursor: pointer;
-  transition: background 200ms var(--ease), border-color 200ms var(--ease);
+  transition: background 200ms var(--ease), color 200ms var(--ease),
+    border-color 200ms var(--ease);
 }
 
 .btn:hover {
-  background: var(--vermilion-ink);
-  border-color: var(--vermilion-ink);
+  background: var(--vermilion);
+  border-color: var(--vermilion);
   color: var(--paper);
 }
 
+.btn:active {
+  background: var(--vermilion-ink);
+  border-color: var(--vermilion-ink);
+}
+
 .btn:disabled {
-  opacity: 0.55;
-  cursor: default;
+  opacity: 0.5;
+  cursor: not-allowed;
+  background: var(--ink);
+  border-color: var(--ink);
 }
 
 .btn--inline {
@@ -312,18 +400,182 @@ main {
   background: none;
   border: 0;
   border-bottom: 1px solid var(--ink);
-  padding: 0 0 2px;
-  margin-top: var(--s3);
+  padding: 0 0 3px;
+  margin-top: var(--s4);
   font-family: var(--sans);
-  font-size: 9.5px;
+  font-size: 10.5px;
   font-weight: 600;
   letter-spacing: 0.12em;
   text-transform: uppercase;
   color: var(--ink);
   cursor: pointer;
+  transition: color 160ms var(--ease), border-color 160ms var(--ease);
 }
 
-/* ---------- motion ---------- */
+.textbtn:hover {
+  color: var(--vermilion-ink);
+  border-bottom-color: var(--vermilion-ink);
+}
+
+.linklist {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--s2) var(--s5);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* ---------- data tables: a printed ledger ---------- */
+
+.data-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+  line-height: 1.4;
+}
+
+.data-table caption {
+  text-align: left;
+  font-size: 11px;
+  color: var(--muted);
+  padding-bottom: var(--s2);
+}
+
+.data-table th {
+  padding: 0 var(--s3) var(--s2) 0;
+  border-bottom: 1.5px solid var(--ink);
+  font-family: var(--sans);
+  font-size: 9.5px;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  line-height: 1.2;
+  text-transform: uppercase;
+  color: var(--muted);
+  text-align: left;
+  vertical-align: bottom;
+  white-space: nowrap;
+}
+
+.data-table th.ta-r {
+  text-align: right;
+  padding-right: 0;
+}
+
+.data-table td,
+.data-table tbody th {
+  padding: 9px var(--s3) 9px 0;
+  border-bottom: var(--hair);
+  font-weight: 400;
+  vertical-align: baseline;
+  text-align: left;
+}
+
+.data-table td.ta-r {
+  text-align: right;
+  padding-right: 0;
+}
+
+.data-table tbody tr:hover td {
+  background: rgba(25, 21, 16, 0.035);
+}
+
+.data-table .house {
+  display: block;
+  font-size: 9.5px;
+  letter-spacing: 0.04em;
+  color: var(--muted);
+  line-height: 1.35;
+}
+
+.data-table .rowlink {
+  color: var(--ink);
+  text-decoration: none;
+  border-bottom: 1px solid transparent;
+  transition: border-color 160ms var(--ease);
+}
+
+.data-table .rowlink:hover {
+  border-bottom-color: var(--ink);
+}
+
+.data-table .heatlink {
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  color: var(--ink);
+  text-decoration: none;
+  border-bottom: 1px solid transparent;
+  padding-bottom: 1px;
+}
+
+.data-table .heatlink:hover {
+  border-bottom-color: var(--vermilion);
+}
+
+.data-table .gated {
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.data-table .daylabel {
+  display: block;
+  font-size: 9.5px;
+  letter-spacing: 0.05em;
+  color: var(--muted);
+  text-transform: uppercase;
+}
+
+@media (min-width: 720px) {
+  .data-table {
+    font-size: 14px;
+  }
+
+  .data-table th {
+    font-size: 10px;
+    padding-bottom: var(--s2);
+  }
+
+  .data-table td,
+  .data-table tbody th {
+    padding-block: var(--s3);
+  }
+}
+
+/* ---------- motion: one authored settle, from a visible default ---------- */
+
+@keyframes settle {
+  from {
+    opacity: 0.55;
+    transform: translateY(7px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes inked {
+  from {
+    opacity: 0.6;
+    letter-spacing: 0.012em;
+  }
+  to {
+    opacity: 1;
+    letter-spacing: inherit;
+  }
+}
+
+@keyframes livepulse {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.3;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
@@ -334,8 +586,8 @@ main {
     scroll-behavior: auto !important;
   }
 
-  .live-dot,
-  .ticket__caret {
+  .live-dot {
     animation: none !important;
+    opacity: 1;
   }
 }

@@ -1,0 +1,314 @@
+/* ==========================================================================
+   The Slow League, printed.
+
+   A heat, a day or the record book, on one sheet of white stock: no masthead,
+   no ticker, no buttons, no stickiness. Every column of the result stands,
+   whatever the screen hid, and a heat's table does not break across pages.
+   ========================================================================== */
+
+@media print {
+  @page {
+    margin: 14mm 15mm;
+  }
+
+  :root {
+    --paper: #ffffff;
+    --paper-2: #ffffff;
+    --surface: #f4f2ed;
+    --ink: #000000;
+    --ink-2: #1a1a1a;
+    --muted: #47433c;
+    --hairline: #a9a49a;
+    --vermilion: #8d2a17;
+    --vermilion-ink: #6f2011;
+    --body-text: #1a1a1a;
+  }
+
+  html,
+  body {
+    background: #fff;
+    color: #000;
+    font-size: 10pt;
+    overflow: visible;
+  }
+
+  main {
+    min-height: 0;
+  }
+
+  body::before {
+    display: none;
+  }
+
+  .masthead,
+  .tickerbar,
+  .skiplink,
+  .crumbs,
+  .trackband,
+  .footer__nav,
+  .footer__note,
+  .camera,
+  .viewtoggle,
+  .trackband__controls,
+  .replaybar,
+  .results__actions,
+  .notebook__links,
+  .entry__actions,
+  .heatpage__links,
+  .heatpage__foot,
+  .stub,
+  .ticket,
+  .finish,
+  .gate,
+  .leadflash,
+  .stage3d,
+  .notebook {
+    display: none !important;
+  }
+
+  .wrap {
+    max-width: none;
+    padding-inline: 0;
+  }
+
+  a {
+    color: #000;
+    text-decoration: none;
+  }
+
+  .display,
+  .cord__value,
+  .heatpage__time {
+    color: #000;
+  }
+
+  .cord__value,
+  .heatpage__time {
+    font-size: 40pt;
+  }
+
+  .pagehead {
+    display: block;
+    padding-block: 0 6mm;
+    animation: none;
+  }
+
+  .pagehead__title,
+  .blank__title,
+  .snailhead__name {
+    font-size: 28pt;
+    line-height: 1.04;
+    animation: none;
+  }
+
+  .pagehead__standfirst {
+    font-size: 11pt;
+    max-width: none;
+  }
+
+  .pagehead__side {
+    display: none;
+  }
+
+  .printhead {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 8mm;
+    border-bottom: 1.5pt solid #000;
+    padding-bottom: 2mm;
+    margin-bottom: 7mm;
+    font-size: 11pt;
+  }
+
+  .printhead strong {
+    font-family: var(--serif);
+    font-size: 15pt;
+    font-weight: 600;
+    letter-spacing: -0.02em;
+  }
+
+  .printhead span {
+    font-size: 8pt;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: #47433c;
+  }
+
+  .sectionhead {
+    border-top: 1.5pt solid #000;
+    break-after: avoid;
+  }
+
+  .data-table {
+    font-size: 8.5pt;
+    width: 100%;
+    table-layout: fixed;
+  }
+
+  .data-table th {
+    border-bottom: 1pt solid #000;
+    color: #000;
+    padding: 0 3mm 1.5mm 0;
+    font-size: 7pt;
+  }
+
+  .data-table td {
+    border-bottom: 0.4pt solid #a9a49a;
+    padding: 2mm 3mm 2mm 0;
+    overflow-wrap: anywhere;
+  }
+
+  .data-table tr {
+    break-inside: avoid;
+  }
+
+  /* Explicit columns, so a result sheet always fits the sheet of paper. */
+  .results .data-table th:nth-child(1) {
+    width: 6%;
+  }
+  .results .data-table th:nth-child(2) {
+    width: 24%;
+  }
+  .results .data-table th:nth-child(3) {
+    width: 20%;
+  }
+  .results .data-table th:nth-child(4) {
+    width: 16%;
+  }
+  .results .data-table th:nth-child(5) {
+    width: 17%;
+  }
+  .results .data-table th:nth-child(6) {
+    width: 17%;
+  }
+
+  .data-table .heatlink,
+  .data-table .rowlink,
+  .results__link,
+  .textlink {
+    border-bottom: 0;
+  }
+
+  .lanechip {
+    display: none;
+  }
+
+  .col-desk,
+  .col-leaf {
+    display: table-cell !important;
+  }
+
+  .heatsheet .data-table th:nth-child(n),
+  .heatsheet .data-table td:nth-child(n) {
+    padding-right: 3mm;
+  }
+
+  .heatsheet .data-table .gate {
+    display: inline;
+    font-size: 8pt;
+  }
+
+  .heatsheet .data-table .day {
+    display: inline;
+    font-size: 7pt;
+    margin-left: 2mm;
+  }
+
+  /* The gate cell carries the day on screen; on paper the heat cell does. */
+  .heatsheet .data-table td:first-child .day {
+    display: inline;
+  }
+
+  .heatsheet .data-table .gate-cell .day {
+    display: none;
+  }
+
+  .heatsheet .data-table th:nth-child(1) {
+    width: 13%;
+  }
+  .heatsheet .data-table th:nth-child(2) {
+    width: 22%;
+  }
+  .heatsheet .data-table th:nth-child(3) {
+    width: 17%;
+  }
+  .heatsheet .data-table th:nth-child(4) {
+    width: 11%;
+  }
+  .heatsheet .data-table th:nth-child(5) {
+    width: 13%;
+  }
+  .heatsheet .data-table th:nth-child(6) {
+    width: 12%;
+  }
+
+  .heatsheet .data-table th:nth-child(6),
+  .heatsheet .data-table td:nth-child(6) {
+    padding-right: 0;
+  }
+
+  .ledger__row {
+    grid-template-columns: 34% 1fr 1fr;
+    grid-template-areas: 'label value who' 'label note note';
+    gap: 0 6mm;
+  }
+
+  .ledger__value {
+    text-align: left;
+    font-size: 22pt;
+  }
+
+  .ledger__note {
+    max-width: none;
+  }
+
+  .results__note {
+    max-width: none;
+  }
+
+  .track,
+  .trackside {
+    display: block;
+    break-inside: avoid;
+  }
+
+  .track__snail,
+  .lane__snail {
+    display: none;
+  }
+
+  .cord {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: 0 10mm;
+  }
+
+  .cord__value {
+    font-size: 54pt;
+  }
+
+  .cord__caption {
+    font-size: 10pt;
+  }
+
+  .footer {
+    border-top: 1pt solid #000;
+    margin-top: 8mm;
+    padding-block: 4mm 0;
+  }
+
+  .footer__inner {
+    display: block;
+  }
+
+  .footer__word {
+    font-size: 12pt;
+  }
+
+  .pagehead,
+  .cord,
+  .recordbook,
+  .heatsheet {
+    break-inside: avoid;
+  }
+}
