@@ -15,6 +15,7 @@ import type { Camera } from '../lib/prefs'
 import { lookFor, type SnailLook } from './params'
 import {
   FPS_SAMPLE_MS,
+  FOLLOW_MIN_SPAN,
   followWindow,
   gaitStepSeconds,
   motionFor,
@@ -356,9 +357,10 @@ function fitDistance(camera: THREE.PerspectiveCamera, span: number, elev: number
   const fovY = (camera.fov * Math.PI) / 180
   const fovX = 2 * Math.atan(Math.tan(fovY / 2) * camera.aspect)
   const distX = span / 2 / Math.tan(fovX / 2)
-  // A little extra depth room: the front lane must not sit on the bottom edge.
+  // A little extra depth room: the front lane must not sit on the bottom edge,
+  // and the ruler on the wall must not be cut by the top one.
   const depth = LANE_SPAN * Math.sin(elev) + 6
-  const distY = (depth / 2 / Math.tan(fovY / 2)) * 1.12
+  const distY = (depth / 2 / Math.tan(fovY / 2)) * 1.3
   return Math.max(16, Math.max(distX, distY) * 1.02)
 }
 
@@ -421,6 +423,13 @@ export function mountStage(host: HTMLElement, options: StageOptions): StageHandl
 
   // Every other lane is a shade darker, so twelve lanes read as twelve lanes
   // and not as one pale field with snails on it.
+  //
+  // The rules, the bands and the ruler are instanced: one draw call each
+  // instead of forty. A phone spends its frame budget on draw calls long
+  // before it runs out of triangles.
+  const matrix = new THREE.Matrix4()
+  const at = (x: number, y: number, z: number) => matrix.makeTranslation(x, y, z)
+
   const bandGeometry = new THREE.PlaneGeometry(160, LANE_PITCH * 0.94)
   bandGeometry.rotateX(-Math.PI / 2)
   const bandMaterial = new THREE.MeshBasicMaterial({
@@ -428,11 +437,14 @@ export function mountStage(host: HTMLElement, options: StageOptions): StageHandl
     transparent: true,
     opacity: 0.55,
   })
+  const bands = new THREE.InstancedMesh(bandGeometry, bandMaterial, 6)
+  let bandIndex = 0
   for (let i = 1; i < 12; i += 2) {
-    const band = new THREE.Mesh(bandGeometry, bandMaterial)
-    band.position.set(50, 0.008, (i - 1) * LANE_PITCH - LANE_SPAN / 2)
-    scene.add(band)
+    bands.setMatrixAt(bandIndex++, at(50, 0.008, (i - 1) * LANE_PITCH - LANE_SPAN / 2))
   }
+  bands.instanceMatrix.needsUpdate = true
+  bands.frustumCulled = false
+  scene.add(bands)
 
   const laneGeometry = new THREE.BoxGeometry(150, 0.02, 0.07)
   const laneMaterial = new THREE.MeshBasicMaterial({
@@ -440,11 +452,13 @@ export function mountStage(host: HTMLElement, options: StageOptions): StageHandl
     transparent: true,
     opacity: 0.2,
   })
+  const laneLines = new THREE.InstancedMesh(laneGeometry, laneMaterial, 13)
   for (let i = 0; i <= 12; i++) {
-    const line = new THREE.Mesh(laneGeometry, laneMaterial)
-    line.position.set(50, 0.015, -LANE_SPAN / 2 - LANE_PITCH / 2 + i * LANE_PITCH)
-    scene.add(line)
+    laneLines.setMatrixAt(i, at(50, 0.015, -LANE_SPAN / 2 - LANE_PITCH / 2 + i * LANE_PITCH))
   }
+  laneLines.instanceMatrix.needsUpdate = true
+  laneLines.frustumCulled = false
+  scene.add(laneLines)
 
   // Ruler: a tick every five centimetres, a long one every twenty-five.
   const tickGeometry = new THREE.BoxGeometry(0.09, 0.02, 0.7)
@@ -457,17 +471,25 @@ export function mountStage(host: HTMLElement, options: StageOptions): StageHandl
   // The scale sits at the back of the wall, under the top lane, where a close
   // camera can always see it. A near ruler falls off the bottom of a phone.
   const rulerZ = -LANE_SPAN / 2 - 2.8
+  const longTicks = new THREE.InstancedMesh(longTickGeometry, tickMaterial, 5)
+  const shortTicks = new THREE.InstancedMesh(tickGeometry, tickMaterial, 16)
+  let longIndex = 0
+  let shortIndex = 0
   for (let cm = 0; cm <= 100; cm += 5) {
     const long = cm % 25 === 0
-    const tick = new THREE.Mesh(long ? longTickGeometry : tickGeometry, tickMaterial)
-    tick.position.set(cm, 0.02, rulerZ)
-    scene.add(tick)
+    if (long) longTicks.setMatrixAt(longIndex++, at(cm, 0.02, rulerZ))
+    else shortTicks.setMatrixAt(shortIndex++, at(cm, 0.02, rulerZ))
   }
-  // The numbers sit on the wall itself, above the top lane, so a close phone
-  // camera never cuts them.
+  longTicks.instanceMatrix.needsUpdate = true
+  shortTicks.instanceMatrix.needsUpdate = true
+  longTicks.frustumCulled = false
+  shortTicks.frustumCulled = false
+  scene.add(longTicks, shortTicks)
+  // The numbers sit low on the wall, just above the top lane. Higher up they
+  // fall outside a phone's frame, and a ruler that is cut is not a ruler.
   for (const mark of [0, 25, 50, 75, 100]) {
-    const label = labelSprite(String(mark), 5.2)
-    label.position.set(mark, 2.6, rulerZ - 0.9)
+    const label = labelSprite(String(mark), 4.2)
+    label.position.set(mark, 1.15, rulerZ - 0.6)
     scene.add(label)
   }
 
@@ -694,10 +716,15 @@ export function mountStage(host: HTMLElement, options: StageOptions): StageHandl
       const xs = options.heat.runs.map(
         (run) => (snap.byId.get(run.snail.id)?.progress ?? 0) * COURSE_CM,
       )
-      const window = followWindow(xs)
       const wide = width >= 720
+      // A phone frame is limited by the depth of twelve lanes, not by its own
+      // width, so the pack sat in a fifth of the stage at the gun. An eleven
+      // centimetre floor at the start puts the pack in the middle third.
+      const window = followWindow(xs, wide ? FOLLOW_MIN_SPAN : 11)
       const mid = xs.length ? (Math.min(...xs) + Math.max(...xs)) / 2 : 50
-      wantSpan = wide ? Math.min(64, Math.max(40, window.span * 1.8)) : window.span
+      // A desk screen has the width to hold the pack; the old 1.8 multiplier
+      // left two thirds of the wall empty at the start of a heat.
+      wantSpan = wide ? Math.min(64, Math.max(22, window.span * 1.1)) : window.span
       const half = wantSpan / 2
       wantCentre = wide
         ? Math.max(half - 6, Math.min(100 - half + 6, mid))
@@ -716,7 +743,9 @@ export function mountStage(host: HTMLElement, options: StageOptions): StageHandl
       1.4 + distance * Math.sin(elev),
       distance * Math.cos(elev),
     )
-    camera.lookAt(centre, view === 'trackside' ? 1.8 : 0.75, 0)
+    // The look point sits a little above the ground, so the wall and its ruler
+    // stay inside the frame at every width.
+    camera.lookAt(centre, view === 'trackside' ? 1.8 : 1.35, 0)
 
     // Both bands are billboards: straight vertical stripes at every framing,
     // never diagonals.
@@ -726,6 +755,7 @@ export function mountStage(host: HTMLElement, options: StageOptions): StageHandl
     renderer.render(scene, camera)
     if (!host.dataset.triangles) {
       host.dataset.triangles = String(renderer.info.render.triangles)
+      host.dataset.draws = String(renderer.info.render.calls)
     }
 
     if (tick.phase === 'live' && !firstReported) {
