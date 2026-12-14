@@ -1,10 +1,8 @@
 import { useEffect, useRef } from 'react'
-import { LiveValue } from '../hooks'
-import { RACE_MS, formatLive, formatTime, type Heat } from '../engine/race'
+import { formatTime, type Heat } from '../engine/race'
 import { nameOf, snapshotFor, subscribeSnapshot, surname } from '../lib/liveStore'
 import { tickAt } from '../engine/clock'
 import { nextGate } from '../lib/stable'
-import { StableBand } from './Stable'
 
 /**
  * The lead, written by the same snapshot as the track. Only the text node is
@@ -29,12 +27,9 @@ function HeroTitle({ heat, over }: { heat: Heat; over: boolean }) {
 }
 
 /**
- * The front door.
- *
- * One kicker, one headline that names who is in front, one line on what a look
- * buys, and one action in the band beneath: the visitor's snail and the day's
- * card. The band lives inside the hero so the live page's own layout still sees
- * a single item and the race keeps its columns.
+ * The front door: one name, one sentence, one line of small print. The race
+ * starts immediately under it. The entry form waits at the foot of the page,
+ * because the race is the product, not the sign-up.
  */
 export function LiveHero({ heat, over, date }: { heat: Heat; over: boolean; date: string }) {
   const gate = nextGate(Date.now())
@@ -46,51 +41,24 @@ export function LiveHero({ heat, over, date }: { heat: Heat; over: boolean; date
   return (
     <section className="hero">
       <div className="hero__lead">
-        <p className="kicker hero__kicker">
-          <span>Heat {heat.number} of 720</span>
+        <h1 className="hero__title display">
+          <HeroTitle heat={heat} over={over} /> {over ? 'wins' : 'leads'}
+          <span className="hero__stop">.</span>
+        </h1>
+
+        <p className="hero__dateline">
+          <span className="num">Heat {heat.number} of 720</span>
           <span className="dot-sep" aria-hidden="true" />
           <span>{date}</span>
           <span className="dot-sep" aria-hidden="true" />
           <span>Garden wall, England</span>
         </p>
 
-        <h1 className="hero__title display">
-          <HeroTitle heat={heat} over={over} /> {over ? 'wins' : 'leads'}
-          <span className="hero__stop">.</span>
-        </h1>
-
         <p className="hero__standfirst">
           {over
             ? `${formatTime(heat.winningTime)} over one hundred centimetres. ${heat.finishers.length} of twelve reached the leaf. The gate opens again at ${gateAt}.`
             : 'Twelve snails, one hundred centimetres, ninety seconds of considered movement. One heat costs you a look and a minute and a half.'}
         </p>
-
-        <dl className="hero__figs">
-          <div>
-            <dt className="kicker">Race clock</dt>
-            <dd className="hero__fig num">
-              <LiveValue
-                render={(t) => formatLive(Math.min(t.elapsed, RACE_MS) / 1000)}
-                srLabel="Race clock"
-              />
-            </dd>
-          </div>
-          <div>
-            <dt className="kicker">To the leaf</dt>
-            <dd className="hero__fig num">
-              <LiveValue
-                render={(t) =>
-                  t.elapsed >= RACE_MS ? '0:00.0' : formatLive((RACE_MS - t.elapsed) / 1000)
-                }
-                srLabel="Time to the leaf"
-              />
-            </dd>
-          </div>
-        </dl>
-      </div>
-
-      <div className="hero__band" aria-label="Your snail and today's card">
-        <StableBand />
       </div>
     </section>
   )

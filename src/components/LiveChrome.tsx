@@ -30,7 +30,7 @@ function TickerLine({ heat, over }: { heat: Heat; over: boolean }) {
 }
 
 /** The live band under the masthead. */
-export function TickerBar({ heat, over }: { heat: Heat; over: boolean }) {
+export function TickerBar({ heat, over, date }: { heat: Heat; over: boolean; date?: string }) {
   return (
     <div className="tickerbar">
       <div className="wrap tickerbar__inner">
@@ -40,7 +40,8 @@ export function TickerBar({ heat, over }: { heat: Heat; over: boolean }) {
         </span>
         <TickerLine heat={heat} over={over} />
         <span className="tickerbar__meta">
-          Heat {heat.number} · {clockLabel(heat.startsAt)}
+          Heat {heat.number} · {date ? `${date} · ` : ''}
+          {clockLabel(heat.startsAt)}
         </span>
       </div>
     </div>
@@ -58,7 +59,7 @@ export function TrackNote({ heat, over }: { heat: Heat; over: boolean }) {
     })
   }, [heat, over])
   return (
-    <span className="rule-label__note" ref={ref}>
+    <span className="sectionhead__note" ref={ref}>
       {`${nameOf(snapshotFor(heat, tickAt(Date.now())).leader.id)} leads · going damp · 14°C`}
     </span>
   )
