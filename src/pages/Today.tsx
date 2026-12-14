@@ -1,13 +1,15 @@
-import { useMemo } from 'react'
+import { Fragment, useMemo } from 'react'
 import { Link } from '../router'
 import { useHeatClock } from '../hooks'
 import { formatTime } from '../engine/race'
+import { dayHeat } from '../engine/day'
 import { recentResults } from '../engine/archive'
-import { dayHeat, dayReport } from '../engine/day'
 import { heatPath } from '../lib/heatLink'
+import { daySheet } from '../lib/daySheet'
 import { EmptyLane } from '../components/EmptyLane'
 import { PageHead } from '../components/PageHead'
 import { RecordBook } from '../components/RecordBook'
+import { DayGrid } from '../components/DayGrid'
 
 function timeOfDay(ms: number): string {
   return new Date(ms).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' })
@@ -35,28 +37,37 @@ function seconds(margin: number | null): string {
   return margin == null ? '—' : `${margin.toFixed(2)} s`
 }
 
+/** The gap from first to second in a heat, from the same draw the sheet uses. */
+function marginOf(bucket: number): number | null {
+  return dayHeat(bucket).margin
+}
+
 /**
  * The day's report.
  *
- * One leading figure for the day, the rest as a ruled ledger, then the heats
- * that made it. Every number comes from the pace draw the rest of the site
- * uses, so a heat printed here is the heat its own page prints. The day is the
- * UTC day, because the clock is the referee.
+ * One leading figure for the day, then the day drawn as a chart of its own —
+ * twenty-four ruled hours, thirty heats to an hour — then the heats that made
+ * it. The page is not the archive with other numbers: the archive is a ledger
+ * of recent heats, and this is the shape of a single day.
+ *
+ * Every number comes from the pace draw the rest of the site uses, so a heat
+ * printed here is the heat its own page prints. The day is the UTC day, because
+ * the clock is the referee.
  */
 export function Today() {
   const clock = useHeatClock()
-  const report = useMemo(() => dayReport(Date.now()), [clock.bucket, clock.phase])
+  const sheet = useMemo(() => daySheet(Date.now()), [clock.bucket, clock.phase])
 
   const today = useMemo(
     () =>
-      recentResults(clock.bucket, 48)
-        .filter((row) => row.startsAt >= report.dayStart)
-        .slice(0, 12),
-    [clock.bucket, report.dayStart],
+      recentResults(clock.bucket, Math.min(720, sheet.heatsRun + 1))
+        .filter((row) => row.startsAt >= sheet.dayStart)
+        .slice(0, 48),
+    [clock.bucket, sheet],
   )
 
-  const fastest = report.fastest
-  const closest = report.closest
+  const fastest = sheet.fastest
+  const closest = sheet.closest
 
   return (
     <>
@@ -65,17 +76,17 @@ export function Today() {
           <>
             The day,
             <br />
-            so far.
+            in ruled hours.
           </>
         }
         standfirst={
           <>
-            Every heat of the day, counted. Nothing is stored: the page reads the
-            clock, draws the pace again, and says what happened.
+            Thirty heats to an hour, twenty-four hours to a day. Each column is an
+            hour: the bar is the heats it ran, the red mark its fastest win.
           </>
         }
         folio="The day’s report"
-        note={`${report.heatsRun} of 720 heats accounted for on ${longDay(report.dayStart)}.`}
+        note={`${sheet.heatsRun} of 720 heats run on ${longDay(sheet.dayStart)}.`}
         links={
           <Link className="textlink" to="/archive">
             The record book
@@ -83,7 +94,7 @@ export function Today() {
         }
       />
 
-      {report.heatsRun === 0 ? (
+      {sheet.heatsRun === 0 ? (
         <section className="wrap blank blank--short">
           <EmptyLane />
           <h2 className="display blank__title">Nothing has fallen yet.</h2>
@@ -99,9 +110,17 @@ export function Today() {
         </section>
       ) : (
         <>
+          <section className="wrap daysheet" aria-labelledby="daysheet-h">
+            <div className="sectionhead">
+              <h2 id="daysheet-h">The day, hour by hour</h2>
+              <span className="sectionhead__note">Thirty heats an hour · UTC</span>
+            </div>
+            <DayGrid sheet={sheet} now={Date.now()} />
+          </section>
+
           <RecordBook
             id="day-cards"
-            heading="The day&rsquo;s extremes"
+            heading="The day’s extremes"
             note="Course 100 cm · garden wall"
             lead={{
               value: formatTime(fastest!.winningTime),
@@ -150,14 +169,14 @@ export function Today() {
               },
               {
                 label: 'Heats run',
-                value: report.heatsRun,
+                value: sheet.heatsRun,
                 who: 'Of 720 today',
-                note: `${report.heatsLeft} still to come.`,
+                note: `${sheet.heatsLeft} still to come.`,
               },
               {
                 label: 'Snails to the leaf',
-                value: report.finishers,
-                who: `Of ${report.heatsRun * 12} possible starts`,
+                value: sheet.finishers,
+                who: `Of ${sheet.heatsRun * 12} possible starts`,
                 note: 'Counted at the flag, at ninety seconds.',
               },
             ]}
@@ -166,7 +185,9 @@ export function Today() {
           <section className="wrap heatsheet" aria-labelledby="day-heats">
             <div className="sectionhead">
               <h2 id="day-heats">Today&rsquo;s heats</h2>
-              <span className="sectionhead__note">Newest first · {today.length} shown</span>
+              <span className="sectionhead__note">
+                Newest first · {today.length} of {sheet.heatsRun}
+              </span>
             </div>
 
             <table className="data-table">
@@ -192,40 +213,50 @@ export function Today() {
                 </tr>
               </thead>
               <tbody>
-                {today.map((row) => (
-                  <tr key={row.bucket}>
-                    <td>
-                      <Link
-                        className="heatlink"
-                        to={heatPath({ number: row.number, startsAt: row.startsAt })}
-                        aria-label={`Heat ${row.number}, its own page`}
-                      >
-                        {row.number}
-                      </Link>
-                      <span className="gate">{timeOfDay(row.startsAt)}</span>
-                    </td>
-                    <td>
-                      <Link className="rowlink" to={`/snail/${row.winnerId}`}>
-                        {row.winnerName}
-                      </Link>
-                      <span className="house winner-house">{row.winnerHouse}</span>
-                    </td>
-                    <td className="col-desk house-cell">{row.winnerHouse}</td>
-                    <td className="col-desk gate-cell">
-                      <span className="num">{timeOfDay(row.startsAt)}</span>
-                      <span className="day">{dayOf(row.startsAt)}</span>
-                    </td>
-                    <td className="num ta-r">{formatTime(row.winningTime)}</td>
-                    <td className="num ta-r col-desk">{seconds(dayHeat(row.bucket).margin)}</td>
-                    <td className="num ta-r col-desk">{row.finishers}</td>
-                  </tr>
-                ))}
+                {today.map((row, index) => {
+                  const day = dayOf(row.startsAt)
+                  const previous = index > 0 ? dayOf(today[index - 1].startsAt) : null
+                  return (
+                    <Fragment key={row.bucket}>
+                      {day !== previous ? (
+                        <tr className="dayrule">
+                          <td colSpan={7}>{day}</td>
+                        </tr>
+                      ) : null}
+                      <tr>
+                        <td>
+                          <Link
+                            className="heatlink"
+                            to={heatPath({ number: row.number, startsAt: row.startsAt })}
+                            aria-label={`Heat ${row.number}, its own page`}
+                          >
+                            {row.number}
+                          </Link>
+                          <span className="gate">{timeOfDay(row.startsAt)}</span>
+                        </td>
+                        <td>
+                          <Link className="rowlink" to={`/snail/${row.winnerId}`}>
+                            {row.winnerName}
+                          </Link>
+                          <span className="house winner-house">{row.winnerHouse}</span>
+                        </td>
+                        <td className="col-desk house-cell">{row.winnerHouse}</td>
+                        <td className="col-desk gate-cell">
+                          <span className="num">{timeOfDay(row.startsAt)}</span>
+                        </td>
+                        <td className="num ta-r">{formatTime(row.winningTime)}</td>
+                        <td className="num ta-r col-desk">{seconds(marginOf(row.bucket))}</td>
+                        <td className="num ta-r col-desk">{row.finishers}</td>
+                      </tr>
+                    </Fragment>
+                  )
+                })}
               </tbody>
             </table>
 
             <p className="heatsheet__note">
               A heat runs every two minutes. The day is the UTC day, so these are
-              the heats of {longDay(report.dayStart)}, in order. The record book
+              the heats of {longDay(sheet.dayStart)}, newest first. The record book
               keeps the last twenty-four hours; the day resets at midnight.
             </p>
           </section>
