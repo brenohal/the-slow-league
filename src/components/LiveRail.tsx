@@ -34,14 +34,14 @@ function LeaderCard({ heat }: { heat: Heat }) {
       if (gapRef.current) {
         const second = snap.second
         if (!second) {
-          gapRef.current.textContent = 'Unchallenged'
+          gapRef.current.textContent = 'Unchallenged.'
         } else if (lead.progress >= 1) {
           gapRef.current.textContent =
             second.progress >= 1
-              ? 'Second at the leaf'
-              : `${gapCm(lead.progress, second.progress).toFixed(1)} cm clear of ${surname(nameOf(second.id))}`
+              ? 'Second at the leaf.'
+              : `${gapCm(lead.progress, second.progress).toFixed(1)} cm clear of ${surname(nameOf(second.id))}.`
         } else {
-          gapRef.current.textContent = `${gapCm(lead.progress, second.progress).toFixed(1)} cm clear of ${surname(nameOf(second.id))}`
+          gapRef.current.textContent = `${gapCm(lead.progress, second.progress).toFixed(1)} cm clear of ${surname(nameOf(second.id))}.`
         }
       }
     })
@@ -50,28 +50,28 @@ function LeaderCard({ heat }: { heat: Heat }) {
   const first = snapshotFor(heat, tickAt(Date.now())).leader
 
   return (
-    <section className="card card--leader" aria-labelledby="lead-h">
-      <div className="card__head">
-        <h2 className="kicker" id="lead-h">
+    <section className="railcard" aria-labelledby="lead-h">
+      <div className="railcard__head">
+        <h2 className="railcard__title" id="lead-h">
           Leading
         </h2>
-        <span className="kicker">
+        <span className="railcard__meta">
           Lane <span className="num" ref={laneRef}>{String(first.lane).padStart(2, '0')}</span>
         </span>
       </div>
-      <p className="card__name display" ref={nameRef}>
+      <p className="railcard__name display" ref={nameRef}>
         {nameOf(first.id)}
       </p>
-      <p className="card__read">
-        <span className="card__value num" ref={cmRef}>
+      <p className="railcard__read">
+        <span className="railcard__value" ref={cmRef}>
           {formatCm(coveredCm(first.progress))}
         </span>
         <span className="unit">cm covered</span>
       </p>
-      <p className="card__note" ref={gapRef}>
-        {first.rank === 1 ? 'Leading' : ''}
+      <p className="railcard__note" ref={gapRef}>
+        —
       </p>
-      <p className="card__note">
+      <p className="railcard__facts">
         <LiveValue
           render={(t) => num(crowdAt(heat.attendancePeak, Math.min(t.elapsed, RACE_MS) / 1000))}
           srLabel="Crowd in attendance"
@@ -90,9 +90,9 @@ export interface RailRecord {
 }
 
 /**
- * The notebook. On a phone it sits under the race as two compact rows; on a
- * desk screen it is the rail beside the track. The leader, the ticket and the
- * next heat only — nothing that the track already says.
+ * The notebook. On a phone it sits under the race; on a desk screen it is the
+ * rail beside it. The leader, the ticket and the next heat only — nothing the
+ * track already says.
  */
 export function LiveRail({
   heat,
@@ -115,61 +115,63 @@ export function LiveRail({
     <aside className="notebook" aria-label="The notebook">
       <LeaderCard heat={heat} />
 
-      <div className="notebook__pair">
-        <section className="card" aria-labelledby="ticket-h">
-          <div className="card__head">
-            <h2 className="kicker" id="ticket-h">
-              Your ticket
-            </h2>
-            <span className="kicker">Local only</span>
-          </div>
-          <p className="card__value num">
-            {record.total === 0 ? 'No picks' : `${record.wins} of ${record.total}`}
-          </p>
-          <div className="record__dots" aria-hidden="true">
-            {Array.from({ length: 5 }).map((_, i) => {
-              const dot = record.dots[i]
-              return (
-                <span
-                  className={`dot${dot === true ? ' dot--won' : dot === false ? ' dot--lost' : ''}`}
-                  key={i}
-                />
-              )
-            })}
-          </div>
-          <p className="card__note">
-            {pick && snail ? (
-              <>
-                {snail.name} · lane {String(pick.lane).padStart(2, '0')} ·{' '}
-                <span className="num">{serialFor(heat.number, pick.lane)}</span>
-              </>
-            ) : (
-              'Tap a snail on the track to tear off a ticket.'
-            )}
-          </p>
-          {pick ? (
-            <button type="button" className="textbtn" onClick={onOpenTicket}>
-              Open the ticket
-            </button>
-          ) : null}
-        </section>
-
-        <section className="card" aria-labelledby="next-h">
-          <div className="card__head">
-            <h2 className="kicker" id="next-h">
-              Next heat
-            </h2>
-            <span className="kicker num">No. {nextHeat.number}</span>
-          </div>
-          <p className="card__value num">
-            <LiveValue render={(t) => formatLive(t.nextIn / 1000)} srLabel="Next heat countdown" />
-          </p>
-          <p className="card__note">Gate at {clockLabel(nextHeat.startsAt)}. Twelve snails, unchanged.</p>
-          <button type="button" className="btn btn--wide" onClick={onJump}>
-            Go to the gate
+      <section className="railcard" aria-labelledby="ticket-h">
+        <div className="railcard__head">
+          <h2 className="railcard__title" id="ticket-h">
+            Your ticket
+          </h2>
+          <span className="railcard__meta">Local only</span>
+        </div>
+        <p
+          className={`railcard__value${record.total === 0 ? ' railcard__value--empty' : ' railcard__value--count'}`}
+        >
+          {record.total === 0 ? 'No picks yet' : `${record.wins} of ${record.total}`}
+        </p>
+        <div className="record__dots" aria-hidden="true">
+          {Array.from({ length: 5 }).map((_, i) => {
+            const dot = record.dots[i]
+            return (
+              <span
+                className={`dot${dot === true ? ' dot--won' : dot === false ? ' dot--lost' : ''}`}
+                key={i}
+              />
+            )
+          })}
+        </div>
+        <p className="railcard__note">
+          {pick && snail ? (
+            <>
+              {snail.name} · lane {String(pick.lane).padStart(2, '0')} ·{' '}
+              <span className="num">{serialFor(heat.number, pick.lane)}</span>
+            </>
+          ) : (
+            'Tap a snail on the track to tear off a ticket.'
+          )}
+        </p>
+        {pick ? (
+          <button type="button" className="textbtn" onClick={onOpenTicket}>
+            Open the ticket
           </button>
-        </section>
-      </div>
+        ) : null}
+      </section>
+
+      <section className="railcard railcard--next" aria-labelledby="next-h">
+        <div className="railcard__head">
+          <h2 className="railcard__title" id="next-h">
+            Next heat
+          </h2>
+          <span className="railcard__meta">No. {nextHeat.number}</span>
+        </div>
+        <p className="railcard__value">
+          <LiveValue render={(t) => formatLive(t.nextIn / 1000)} srLabel="Next heat countdown" />
+        </p>
+        <p className="railcard__note">
+          Gate at {clockLabel(nextHeat.startsAt)}. Twelve snails, unchanged.
+        </p>
+        <button type="button" className="btn btn--wide" onClick={onJump}>
+          Go to the gate
+        </button>
+      </section>
 
       <nav className="notebook__links" aria-label="Elsewhere">
         <Link to="/today">The day&rsquo;s report</Link>

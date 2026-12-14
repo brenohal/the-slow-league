@@ -27,6 +27,7 @@ import { LiveHero } from '../components/LiveHero'
 import { TickerBar, TrackNote } from '../components/LiveChrome'
 import { LiveRail, type RailRecord } from '../components/LiveRail'
 import { LiveResults } from '../components/LiveResults'
+import { StableBand } from '../components/Stable'
 
 const BACKING_LINES = [
   'A decision taken on instinct, and almost no evidence.',
@@ -245,17 +246,17 @@ export function Live() {
   return (
     <>
       <LeadFlash heat={heat} />
-      <TickerBar heat={heat} over={over} />
+      <TickerBar heat={heat} over={over} date={dateLabel(clock.bucket)} />
 
       <div className="wrap live">
         <LiveHero heat={heat} over={over} date={dateLabel(clock.bucket)} />
 
         <section className="trackband" id="track" ref={trackRef} aria-label="The track">
           <div className="trackband__bar">
-            <div className="rule-label rule-label--flush">
-              <h2 className="rule-label__text">The track</h2>
+            <div className="sectionhead">
+              <h2 className="sectionhead__text">The track</h2>
               {over ? (
-                <span className="rule-label__note">
+                <span className="sectionhead__note">
                   {`Won by ${winner.name} in ${formatTime(heat.winningTime)}`}
                 </span>
               ) : (
@@ -337,12 +338,16 @@ export function Live() {
           onJump={jump}
         />
 
+        <section className="entryband" id="entry" aria-label="Your snail and today's card">
+          <StableBand />
+        </section>
+
         <section className="feedband" aria-labelledby="feed-h">
-          <div className="rule-label">
-            <h2 className="rule-label__text" id="feed-h">
+          <div className="sectionhead">
+            <h2 className="sectionhead__text" id="feed-h">
               Second by second
             </h2>
-            <span className="rule-label__note">Unedited</span>
+            <span className="sectionhead__note">Unedited · newest first</span>
           </div>
           <Feed heat={heat} personal={personal} over={over} />
         </section>
