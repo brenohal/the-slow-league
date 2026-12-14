@@ -30,11 +30,18 @@ export function SnailMark({
   size = 28,
   shell = 'vermilion',
   trail = false,
+  label,
 }: {
   id: string
   size?: number
   shell?: keyof typeof SHELL
   trail?: boolean
+  /**
+   * The snail is the subject, not decoration: the portrait on its own page
+   * needs a name for a screen reader. Everywhere else the name sits beside the
+   * mark, so the drawing stays hidden and the page says it once.
+   */
+  label?: string
 }) {
   const v = snailVariant(id)
   const colours = SHELL[shell]
@@ -48,7 +55,9 @@ export function SnailMark({
       width={size}
       height={(size * 30) / 52}
       className="snailmark"
-      aria-hidden="true"
+      role={label ? 'img' : undefined}
+      aria-label={label}
+      aria-hidden={label ? undefined : 'true'}
       focusable="false"
     >
       {trail ? (
